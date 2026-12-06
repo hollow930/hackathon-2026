@@ -9,6 +9,10 @@ belong together and raises their scores:
    account. Both messages are linked; the money message is pushed to red.
 2. First message is a "new number" claim: the sender has never written in this
    chat before, and their first message claims to be family.
+0. Quick bursts: one sender firing off short pieces ("hi" / "mom" / "can you
+   pay" / "500 rm") within a couple of minutes, with nobody else replying.
+   The pieces are read together; if together they look like a scam, every
+   piece gets that score and they are linked.
 3. Repeated numbers: a phone or bank account number from a likely scam shows
    up again in another message. That message is flagged and linked too.
 
@@ -16,6 +20,9 @@ Linked messages get a "linked_messages" reason and each other's indexes in
 "linked". Messages that warn about scams are left alone.
 """
 import re
+from datetime import datetime
+
+from .rules import score_message
 
 LINKED = "linked_messages"
 NEW_NUMBER_THEN_MONEY = 50   # added to the money message
@@ -24,6 +31,8 @@ FIRST_MESSAGE_CLAIM = 15     # first ever message from this sender is a "new num
 REPEATED_NUMBER = 35         # a number already used in a likely scam
 FOLLOW_UP_WINDOW = 25        # how many messages later a money ask still counts as a follow-up
 LIKELY_SCAM = 60             # score that makes a message's numbers "scam numbers"
+BURST_GAP_MINUTES = 2        # pieces sent this close together count as one message
+BURST_MAX_PIECES = 15
 MIN_EARLIER_MESSAGES = 5     # only call a sender "new" if the chat had started before them
 
 
@@ -48,6 +57,64 @@ def _evidence(result: dict, prefer: tuple) -> str:
         if ex[key]:
             return ex[key][0]
     return result["reasons"][0]["evidence"] if result["reasons"] else ""
+
+
+def _minutes(time: str):
+    """'06/12/2026, 08:15' -> minutes since 2000, or None when the time can't be read."""
+    for fmt in ("%d/%m/%Y, %H:%M", "%d/%m/%y, %H:%M", "%m/%d/%y, %H:%M", "%d/%m/%Y, %I:%M %p", "%d/%m/%y, %I:%M %p"):
+        try:
+            return int((datetime.strptime(time.strip(), fmt) - datetime(2000, 1, 1)).total_seconds() // 60)
+        except (ValueError, AttributeError):
+            continue
+    return None
+
+
+def _bursts(messages: list[dict]) -> list[list[int]]:
+    """Runs of 2+ messages from one sender, each within BURST_GAP_MINUTES of the previous."""
+    runs, current = [], []
+    for i, m in enumerate(messages):
+        t = _minutes(m.get("time", ""))
+        if current:
+            prev = messages[current[-1]]
+            pt = _minutes(prev.get("time", ""))
+            if (m["sender"] == prev["sender"] and t is not None and pt is not None
+                    and 0 <= t - pt <= BURST_GAP_MINUTES and len(current) < BURST_MAX_PIECES):
+                current.append(i)
+                continue
+            if len(current) >= 2:
+                runs.append(current)
+        current = [i] if t is not None else []
+    if len(current) >= 2:
+        runs.append(current)
+    return runs
+
+
+def _join_bursts(messages: list[dict], results: list[dict]) -> None:
+    """Read quick bursts of pieces together, and give every piece the burst's score."""
+    for run in _bursts(messages):
+        texts = [messages[i]["text"] for i in run if not messages[i].get("media_omitted")]
+        if len(texts) < 2:
+            continue
+        joined = " ".join(t.strip() for t in texts)
+        whole = score_message({"text": joined, "attachment": None})
+        if whole["warning"] or whole["score"] <= max(results[i]["score"] for i in run):
+            continue  # nothing new appears when the pieces are read together
+        sender = messages[run[0]]["sender"]
+        quoted = joined if len(joined) <= 120 else joined[:117] + "..."
+        for i in run:
+            res = results[i]
+            if res["score"] >= whole["score"]:
+                continue
+            res["score"] = whole["score"]
+            res["reasons"] = [{
+                "type": LINKED,
+                "evidence": messages[i]["text"].strip(),
+                "explanation": f"{sender} sent this in {len(run)} quick pieces. Read together they say: "
+                               f"\"{quoted}\". Scammers split messages like this to slip past checks.",
+            }] + [dict(r) for r in whole["reasons"]]
+            res["money_ask"] = res.get("money_ask") or whole["money_ask"]
+            res["family_claim"] = res.get("family_claim") or whole["family_claim"]
+            res["linked"] = sorted(set(res.get("linked", [])) | {j for j in run if j != i})
 
 
 def _digits(number: str) -> str:
@@ -78,6 +145,7 @@ def link_messages(messages: list[dict], results: list[dict]) -> None:
     n = len(messages)
     for res in results:
         res.setdefault("linked", [])
+    _join_bursts(messages, results)
     active = [not r.get("warning") for r in results]
 
     # 1 + 2: "new number" claims

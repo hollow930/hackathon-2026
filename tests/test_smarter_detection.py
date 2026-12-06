@@ -225,3 +225,41 @@ def test_more_everyday_messages_stay_safe(text):
 
 def test_clean_up_keeps_amounts_like_rm1k():
     assert clean_text("put RM1k get back RM3k") == "put RM1k get back RM3k"
+
+
+# ------------------------------------------------------------------ scams split into quick pieces
+def burst_chat(rows):
+    return "".join(f"06/12/2026, {t} - {who}: {txt}\n" for t, who, txt in rows)
+
+
+def test_word_by_word_money_request_is_read_together():
+    words = ["hi", "mom", "can", "you", "pay", "me", "500", "rm"]
+    out = analyse_chat(burst_chat([(f"09:0{i // 3}", NEW_NUMBER, w) for i, w in enumerate(words)]))
+    assert out["flagged_count"] == len(words)
+    for m in out["messages"]:
+        assert m["level"] != "safe"
+        assert len(m["linked"]) == len(words) - 1
+        assert m["reasons"][0]["type"] == "linked_messages"
+        assert "hi mom can you pay me 500 rm" in m["reasons"][0]["explanation"]
+
+
+def test_two_texts_are_read_together():
+    out = analyse_chat(burst_chat([("09:00", NEW_NUMBER, "hi mom can you pay"), ("09:01", NEW_NUMBER, "500 rm")]))
+    assert [m["level"] for m in out["messages"]] == ["watch", "watch"]
+    assert out["messages"][0]["linked"] == [out["messages"][1]["index"]]
+
+
+def test_new_number_then_money_in_pieces_is_red():
+    out = analyse_chat(burst_chat([("09:00", NEW_NUMBER, "Hi Ma this is my new number"), ("09:00", NEW_NUMBER, "can transfer"),
+                                   ("09:01", NEW_NUMBER, "RM800"), ("09:01", NEW_NUMBER, "to 5123 4567 8901")]))
+    assert all(m["color"] == "red" for m in out["messages"])
+
+
+@pytest.mark.parametrize("rows", [
+    [("09:00", NEW_NUMBER, "hi mom can you pay"), ("09:00", "Mum", "who is this?"), ("09:01", NEW_NUMBER, "500 rm")],
+    [("09:00", NEW_NUMBER, "hi mom can you pay"), ("09:10", NEW_NUMBER, "500 rm")],
+    [("19:00", "Dad", "ok"), ("19:00", "Dad", "dinner at 8"), ("19:01", "Dad", "bring the cake"), ("19:01", "Dad", "I pay for the durian")],
+    [("07:05", "Grandma", "<Media omitted>"), ("07:05", "Grandma", "Good morning everybody")],
+])
+def test_pieces_are_not_joined_when_interrupted_slow_or_harmless(rows):
+    assert analyse_chat(burst_chat(rows))["flagged_count"] == 0
