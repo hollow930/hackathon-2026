@@ -1,0 +1,543 @@
+/* Bising: frontend logic. Vanilla JS, no dependencies. */
+(function () {
+  "use strict";
+
+  // Flip to false once the Flask backend serves /analyse and /analyse/sample.
+  const USE_MOCK = false;
+  const MOCK_URL = "/static/mock_response.json";
+  const MAX_BYTES = 2 * 1024 * 1024; // matches backend limit
+  const SEMAK_MULE_URL = "https://semakmule.rmp.gov.my";
+
+  const REASON_INFO = {
+    link_lookalike: { label: "Fake-looking link", icon: "🔗" },
+    link_shortener: { label: "Hidden (shortened) link", icon: "🔗" },
+    link_risky_tld: { label: "Risky web address", icon: "🌐" },
+    apk:            { label: "App file (.apk)", icon: "📦" },
+    urgency:        { label: "Pressure to act fast", icon: "⏰" },
+    impersonation:  { label: "Pretends to be official", icon: "🎭" },
+    money_request:  { label: "Asks for money or codes", icon: "💸" },
+  };
+  const LANGS = [
+    { key: "en", label: "EN" },
+    { key: "ms", label: "BM" },
+    { key: "zh", label: "中文" },
+  ];
+  const SENDER_COLORS = ["#0f6e64", "#7a3fb0", "#1f5fbf", "#b0451f", "#2f7d1f", "#a1307a", "#6b5a12", "#0b6f93"];
+
+  // ---------- DOM ----------
+  const $ = (id) => document.getElementById(id);
+  const uploadView = $("upload-view");
+  const loadingView = $("loading-view");
+  const resultsView = $("results-view");
+  const dropzone = $("dropzone");
+  const fileInput = $("file-input");
+  const sampleBtn = $("sample-btn");
+  const errorEl = $("error");
+  const timeline = $("timeline");
+  const countTotal = $("count-total");
+  const countFlagged = $("count-flagged");
+  const countFlaggedLabel = $("count-flagged-label");
+  const onlyFlagged = $("only-flagged");
+  const resetBtn = $("reset-btn");
+  const detail = $("detail");
+  const detailEmpty = $("detail-empty");
+  const detailBody = $("detail-body");
+  const backdrop = $("sheet-backdrop");
+
+  let messages = [];
+  let activeIndex = null;
+  const mobileQuery = window.matchMedia("(max-width: 860px)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ---------- Helpers ----------
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  /** Return HTML for `text` with every occurrence of each evidence string wrapped in <mark>. */
+  function highlight(text, evidences) {
+    text = String(text || "");
+    const lower = text.toLowerCase();
+    const ranges = [];
+    (evidences || []).forEach((ev) => {
+      ev = String(ev || "").trim();
+      if (!ev) return;
+      const needle = ev.toLowerCase();
+      let from = 0, at;
+      while ((at = lower.indexOf(needle, from)) !== -1) {
+        ranges.push([at, at + needle.length]);
+        from = at + needle.length;
+      }
+    });
+    if (!ranges.length) return escapeHtml(text);
+    ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+    const merged = [ranges[0].slice()];
+    for (const [s, e] of ranges.slice(1)) {
+      const last = merged[merged.length - 1];
+      if (s <= last[1]) last[1] = Math.max(last[1], e);
+      else merged.push([s, e]);
+    }
+    let out = "", pos = 0;
+    for (const [s, e] of merged) {
+      out += escapeHtml(text.slice(pos, s)) + "<mark>" + escapeHtml(text.slice(s, e)) + "</mark>";
+      pos = e;
+    }
+    return out + escapeHtml(text.slice(pos));
+  }
+
+  function senderColor(name) {
+    let h = 0;
+    for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return SENDER_COLORS[h % SENDER_COLORS.length];
+  }
+
+  /** Split "12/03/2026, 07:02" into date and time parts (falls back gracefully). */
+  function splitTime(t) {
+    t = String(t || "").replace(/^\[|\]$/g, "");
+    const m = t.match(/^(.+?),\s*(.+)$/);
+    return m ? { date: m[1], time: m[2] } : { date: "", time: t };
+  }
+
+  function reasonInfo(type) {
+    return REASON_INFO[type] || { label: "Looks suspicious", icon: "⚠️" };
+  }
+
+  /** Make the response safe to render even if a field is missing. */
+  function normalise(data) {
+    const list = Array.isArray(data && data.messages) ? data.messages : [];
+    const msgs = list.map((m, i) => {
+      const ex = m.extracted || {};
+      const rep = m.replies || {};
+      const score = Math.max(0, Math.min(100, Number(m.score) || 0));
+      let level = m.level;
+      if (!["safe", "watch", "danger"].includes(level)) level = score >= 60 ? "danger" : score >= 30 ? "watch" : "safe";
+      return {
+        index: Number.isFinite(m.index) ? m.index : i,
+        time: m.time || "",
+        sender: m.sender || "Unknown",
+        text: m.text || "",
+        score,
+        level,
+        reasons: Array.isArray(m.reasons) ? m.reasons : [],
+        extracted: {
+          phones: Array.isArray(ex.phones) ? ex.phones : [],
+          accounts: Array.isArray(ex.accounts) ? ex.accounts : [],
+          links: Array.isArray(ex.links) ? ex.links : [],
+        },
+        replies: { en: rep.en || "", ms: rep.ms || "", zh: rep.zh || "" },
+      };
+    });
+    const flagged = msgs.filter((m) => m.level !== "safe").length;
+    return {
+      total: Number.isFinite(data && data.total_messages) ? data.total_messages : msgs.length,
+      flagged: Number.isFinite(data && data.flagged_count) ? data.flagged_count : flagged,
+      messages: msgs,
+    };
+  }
+
+  function show(view) {
+    [uploadView, loadingView, resultsView].forEach((v) => { v.hidden = v !== view; });
+  }
+
+  function showError(msg) {
+    show(uploadView);
+    errorEl.textContent = msg;
+    errorEl.hidden = false;
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) { /* ignore */ }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  // ---------- Data loading ----------
+  async function readJson(res) {
+    let body = null;
+    try { body = await res.json(); } catch (_) { /* not JSON */ }
+    if (!res.ok) {
+      const msg = body && (body.error || body.message);
+      throw new Error(msg || `Something went wrong (error ${res.status}). Please try again.`);
+    }
+    if (!body) throw new Error("The server sent back something we couldn't read. Please try again.");
+    return body;
+  }
+
+  async function fetchMock() {
+    const [res] = await Promise.all([fetch(MOCK_URL), new Promise((r) => setTimeout(r, 500))]);
+    return readJson(res);
+  }
+
+  async function loadSample() {
+    errorEl.hidden = true;
+    show(loadingView);
+    try {
+      const data = USE_MOCK ? await fetchMock() : await readJson(await fetch("/analyse/sample"));
+      render(normalise(data));
+    } catch (err) {
+      showError(err.message || "Couldn't load the sample chat.");
+    }
+  }
+
+  async function analyseFile(file) {
+    errorEl.hidden = true;
+    if (!file) return;
+    if (!/\.txt$/i.test(file.name)) {
+      showError("Please choose the .txt file from WhatsApp's \"Export chat\" (without media).");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      showError("That file is over 2 MB. Try exporting the chat without media.");
+      return;
+    }
+    if (file.size === 0) {
+      showError("That file is empty. Please export the chat again.");
+      return;
+    }
+    show(loadingView);
+    try {
+      let data;
+      if (USE_MOCK) {
+        data = await fetchMock();
+      } else {
+        const form = new FormData();
+        form.append("chat", file);
+        data = await readJson(await fetch("/analyse", { method: "POST", body: form }));
+      }
+      render(normalise(data));
+    } catch (err) {
+      showError(err.message || "Couldn't analyse that chat.");
+    }
+  }
+
+  // ---------- Rendering ----------
+  function render(result) {
+    messages = result.messages;
+    activeIndex = null;
+    closeDetail();
+    detailEmpty.hidden = false;
+    detailBody.hidden = true;
+    detail.classList.remove("danger", "watch");
+    onlyFlagged.checked = false;
+
+    timeline.className = "timeline";
+    timeline.innerHTML = "";
+
+    if (!messages.length) {
+      timeline.innerHTML = '<li class="timeline-empty">We couldn\'t find any messages in this file. Make sure it\'s a WhatsApp chat export.</li>';
+    }
+
+    const n = messages.length;
+    const spread = Math.min(1600, 40 * n); // total stagger time in ms
+    const frag = document.createDocumentFragment();
+    let lastDate = null;
+
+    messages.forEach((m, i) => {
+      const { date, time } = splitTime(m.time);
+      if (date && date !== lastDate) {
+        const sep = document.createElement("li");
+        sep.className = "day-sep";
+        sep.textContent = date;
+        frag.appendChild(sep);
+        lastDate = date;
+      }
+
+      const flagged = m.level !== "safe";
+      const li = document.createElement("li");
+      li.className = `msg ${m.level}${flagged ? " flagged" : ""}`;
+      li.dataset.i = String(i);
+
+      const delay = n > 1 ? Math.round((i / (n - 1)) * spread) : 0;
+      const label = flagged
+        ? `${m.level === "danger" ? "Danger" : "Watch"} · ${reasonInfo(m.reasons[0] && m.reasons[0].type).label}`
+        : "";
+      const evidences = m.reasons.map((r) => r.evidence);
+
+      li.innerHTML = `
+        <div class="bubble-wrap">
+          <div class="bubble" style="--d:${delay}ms;--s-color:${senderColor(m.sender)}"
+               ${flagged ? `role="button" tabindex="0" aria-label="${escapeHtml(label)}: message from ${escapeHtml(m.sender)}. Show details."` : ""}>
+            <div class="bubble-head">
+              <span class="sender">${escapeHtml(m.sender)}</span>
+              <span class="time">${escapeHtml(time)}</span>
+            </div>
+            <p class="text">${flagged ? highlight(m.text, evidences) : escapeHtml(m.text)}</p>
+            ${flagged ? `<span class="flag-label">${escapeHtml(label)}</span>` : ""}
+          </div>
+        </div>`;
+      frag.appendChild(li);
+    });
+
+    timeline.appendChild(frag);
+    timeline.parentElement.scrollTop = 0;
+    show(resultsView);
+
+    // Counter
+    countTotal.textContent = "0";
+    countFlagged.textContent = "0";
+    countFlaggedLabel.textContent = result.flagged === 1 ? "needs attention" : "need attention";
+    countFlagged.closest(".counter").classList.toggle("all-clear", result.flagged === 0);
+    if (result.flagged === 0) countFlaggedLabel.textContent = "need attention. Looks clean 🎉";
+
+    // The demo moment: show the raw noise briefly, then fade it away.
+    const pause = reducedMotion.matches ? 0 : 700;
+    void timeline.offsetHeight; // commit the un-revealed styles first
+    setTimeout(() => {
+      timeline.classList.add("revealed");
+      countUp(countTotal, result.total, spread + 400);
+      countUp(countFlagged, result.flagged, spread + 400);
+      setTimeout(() => {
+        timeline.classList.add("settled");
+        scrollToFirstFlagged();
+      }, reducedMotion.matches ? 0 : spread + 900);
+    }, pause);
+  }
+
+  function countUp(el, target, ms) {
+    if (reducedMotion.matches || target <= 0) { el.textContent = String(target); return; }
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / ms);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /** Bring the first flagged message into view if it's hidden (card scroll on desktop, page scroll on mobile). */
+  function scrollToFirstFlagged() {
+    const first = timeline.querySelector(".msg.flagged");
+    if (!first) return;
+    if (mobileQuery.matches) {
+      const r = first.getBoundingClientRect();
+      if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 3, behavior: "smooth" });
+      return;
+    }
+    const card = timeline.parentElement;
+    const cardRect = card.getBoundingClientRect();
+    const r = first.getBoundingClientRect();
+    if (r.top >= cardRect.top && r.bottom <= cardRect.bottom) return;
+    card.scrollTo({ top: card.scrollTop + (r.top - cardRect.top) - 60, behavior: "smooth" });
+  }
+
+  // ---------- Detail panel ----------
+  function openDetail(i) {
+    const m = messages[i];
+    if (!m || m.level === "safe") return;
+    activeIndex = i;
+
+    timeline.querySelectorAll(".msg.active").forEach((el) => el.classList.remove("active"));
+    const li = timeline.querySelector(`.msg[data-i="${i}"]`);
+    if (li) li.classList.add("active");
+
+    detail.classList.remove("danger", "watch");
+    detail.classList.add(m.level);
+
+    const evidences = m.reasons.map((r) => r.evidence);
+    const checkable = [
+      ...m.extracted.phones.map((v) => ({ kind: "Phone number", v })),
+      ...m.extracted.accounts.map((v) => ({ kind: "Bank account", v })),
+    ];
+    const hasReplies = LANGS.some((l) => m.replies[l.key]);
+    const firstLang = (LANGS.find((l) => m.replies[l.key]) || LANGS[0]).key;
+
+    detailBody.innerHTML = `
+      <button class="sheet-close" type="button" aria-label="Close details">×</button>
+
+      <div class="d-top">
+        <div class="score-ring ${m.level}" style="--p:${m.score}" role="img" aria-label="Risk score ${m.score} out of 100">
+          <span>${m.score}</span>
+        </div>
+        <div class="d-meta">
+          <span class="level-badge ${m.level}">${m.level === "danger" ? "Danger" : "Watch out"}</span>
+          <p class="d-from">From <strong>${escapeHtml(m.sender)}</strong> · ${escapeHtml(m.time)}</p>
+        </div>
+      </div>
+
+      <section class="d-section">
+        <h3>The message</h3>
+        <p class="d-text">${highlight(m.text, evidences)}</p>
+      </section>
+
+      ${m.reasons.length ? `
+      <section class="d-section">
+        <h3>Why it was flagged</h3>
+        <ul class="reasons">
+          ${m.reasons.map((r) => {
+            const info = reasonInfo(r.type);
+            return `<li><span class="r-ico" aria-hidden="true">${info.icon}</span>
+              <div><strong>${escapeHtml(info.label)}</strong><p>${escapeHtml(r.explanation || "")}</p></div></li>`;
+          }).join("")}
+        </ul>
+      </section>` : ""}
+
+      ${checkable.length ? `
+      <section class="d-section">
+        <h3>Check before you trust</h3>
+        <ul class="checks">
+          ${checkable.map((c) => `
+            <li>
+              <div><span class="kind">${c.kind}</span><span class="val">${escapeHtml(c.v)}</span></div>
+              <a class="btn btn-outline btn-small semak" href="${SEMAK_MULE_URL}" target="_blank" rel="noopener noreferrer"
+                 data-copy="${escapeHtml(c.v)}">Check on Semak Mule ↗</a>
+            </li>`).join("")}
+        </ul>
+        <p class="links-note" id="semak-hint">Semak Mule is the police's free scam checker. We copy the number for you. Just paste it there.</p>
+      </section>` : ""}
+
+      ${m.extracted.links.length ? `
+      <section class="d-section">
+        <h3>Links in this message</h3>
+        <p class="links-note">Don't open these: ${m.extracted.links.map((l) => `<code>${escapeHtml(l)}</code>`).join(" ")}</p>
+      </section>` : ""}
+
+      ${hasReplies ? `
+      <section class="d-section">
+        <h3>Send a kind reply</h3>
+        <div class="tabs" role="tablist" aria-label="Reply language">
+          ${LANGS.map((l) => `<button class="tab" type="button" role="tab" data-lang="${l.key}"
+              aria-selected="${l.key === firstLang}" ${m.replies[l.key] ? "" : "disabled"}>${l.label}</button>`).join("")}
+        </div>
+        <p class="reply-box" id="reply-box" role="tabpanel"></p>
+        <div class="reply-actions">
+          <button class="btn btn-primary btn-small" id="copy-reply" type="button">Copy reply</button>
+          <span class="copied" id="copied" aria-live="polite">Copied!</span>
+        </div>
+      </section>` : ""}
+
+      <div class="help-box">
+        <h3>Already clicked or paid?</h3>
+        <p>Call <a href="tel:997">NSRC 997</a> immediately (24 hours) and contact your bank.</p>
+      </div>`;
+
+    if (hasReplies) setLang(firstLang);
+
+    detailEmpty.hidden = true;
+    detailBody.hidden = false;
+    detail.scrollTop = 0;
+
+    if (mobileQuery.matches) {
+      detail.classList.add("open");
+      backdrop.classList.add("show");
+      document.body.style.overflow = "hidden";
+      const closeBtn = detailBody.querySelector(".sheet-close");
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function setLang(key) {
+    const m = messages[activeIndex];
+    if (!m) return;
+    detailBody.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.lang === key)));
+    const box = detailBody.querySelector("#reply-box");
+    box.textContent = m.replies[key] || "";
+    box.lang = key === "zh" ? "zh" : key === "ms" ? "ms" : "en";
+    box.dataset.lang = key;
+  }
+
+  function closeDetail() {
+    detail.classList.remove("open");
+    backdrop.classList.remove("show");
+    document.body.style.overflow = "";
+    timeline.querySelectorAll(".msg.active").forEach((el) => el.classList.remove("active"));
+  }
+
+  // ---------- Events ----------
+  sampleBtn.addEventListener("click", loadSample);
+  fileInput.addEventListener("change", () => analyseFile(fileInput.files[0]));
+
+  ["dragenter", "dragover"].forEach((ev) =>
+    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("drag"); }));
+  ["dragleave", "dragend"].forEach((ev) =>
+    dropzone.addEventListener(ev, (e) => {
+      if (e.target === dropzone && !dropzone.contains(e.relatedTarget)) dropzone.classList.remove("drag");
+    }));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("drag");
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    analyseFile(file);
+  });
+  // Dropping a file outside the zone shouldn't navigate away from the page.
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => e.preventDefault());
+
+  timeline.addEventListener("click", (e) => {
+    const li = e.target.closest(".msg.flagged");
+    if (li) openDetail(Number(li.dataset.i));
+  });
+  timeline.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const li = e.target.closest(".msg.flagged");
+    if (li) { e.preventDefault(); openDetail(Number(li.dataset.i)); }
+  });
+
+  detailBody.addEventListener("click", async (e) => {
+    const tab = e.target.closest(".tab");
+    if (tab && !tab.disabled) { setLang(tab.dataset.lang); return; }
+
+    if (e.target.closest(".sheet-close")) {
+      closeDetail();
+      const li = timeline.querySelector(`.msg[data-i="${activeIndex}"] .bubble`);
+      if (li) li.focus({ preventScroll: true });
+      return;
+    }
+
+    if (e.target.closest("#copy-reply")) {
+      const box = detailBody.querySelector("#reply-box");
+      const ok = await copyText(box.textContent);
+      const msg = detailBody.querySelector("#copied");
+      msg.textContent = ok ? "Copied!" : "Couldn't copy. Select the text instead.";
+      msg.classList.add("show");
+      clearTimeout(msg._t);
+      msg._t = setTimeout(() => msg.classList.remove("show"), 2000);
+      return;
+    }
+
+    const semak = e.target.closest(".semak");
+    if (semak) {
+      // Let the link open in a new tab; also copy the number so it can be pasted.
+      const ok = await copyText(semak.dataset.copy);
+      const hint = detailBody.querySelector("#semak-hint");
+      if (hint && ok) hint.textContent = `Copied ${semak.dataset.copy}. Paste it into the search box on Semak Mule.`;
+    }
+  });
+
+  backdrop.addEventListener("click", closeDetail);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && detail.classList.contains("open")) closeDetail();
+  });
+  mobileQuery.addEventListener("change", () => {
+    if (!mobileQuery.matches) closeDetail();
+  });
+
+  onlyFlagged.addEventListener("change", () => {
+    timeline.classList.toggle("only-flagged", onlyFlagged.checked);
+    if (onlyFlagged.checked) timeline.parentElement.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  resetBtn.addEventListener("click", () => {
+    closeDetail();
+    fileInput.value = "";
+    errorEl.hidden = true;
+    show(uploadView);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();

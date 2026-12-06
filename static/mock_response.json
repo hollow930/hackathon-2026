@@ -1,0 +1,250 @@
+{
+  "total_messages": 26,
+  "flagged_count": 3,
+  "messages": [
+    {
+      "index": 0, "time": "12/03/2026, 07:02", "sender": "Mak",
+      "text": "Selamat pagi semua 🌸",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 1, "time": "12/03/2026, 07:05", "sender": "Ayah",
+      "text": "Pagi. Jangan lupa makan ubat ya",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 2, "time": "12/03/2026, 07:30", "sender": "Auntie Mei",
+      "text": "早安！今天天气很好 ☀️",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 3, "time": "12/03/2026, 08:10", "sender": "Kak Long",
+      "text": "Morning! Who's coming for dinner on Saturday?",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 4, "time": "12/03/2026, 08:12", "sender": "Adik",
+      "text": "Me! Can I bring Farah?",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 5, "time": "12/03/2026, 08:15", "sender": "Mak",
+      "text": "Boleh, bawa je",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 6, "time": "12/03/2026, 08:40", "sender": "Uncle Raju",
+      "text": "Good morning family, have a blessed day 🙏",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 7, "time": "12/03/2026, 09:02", "sender": "Auntie Mei",
+      "text": "Jemputan_Kahwin_Kevin_Siti.apk (file attached)\nWedding invitation, please open and install to see the details 😊",
+      "score": 95, "level": "danger",
+      "reasons": [
+        {
+          "type": "apk",
+          "evidence": "Jemputan_Kahwin_Kevin_Siti.apk",
+          "explanation": "This is an app file (.apk), not a real invitation. Installing it can let scammers read your SMS codes and take over your banking apps."
+        },
+        {
+          "type": "apk",
+          "evidence": "open and install",
+          "explanation": "Real wedding invitations are pictures or PDFs. They never ask you to install anything."
+        }
+      ],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": {
+        "en": "Hi Auntie, please don't open this file 🙏 It's an .apk app disguised as a wedding invitation. These apps can steal bank codes from your phone. If anyone already installed it, call NSRC 997 and your bank right away.",
+        "ms": "Hai Auntie, tolong jangan buka fail ini 🙏 Ini fail aplikasi .apk yang menyamar sebagai kad jemputan kahwin. Aplikasi seperti ini boleh mencuri kod bank dari telefon. Kalau sesiapa sudah pasang, terus hubungi NSRC 997 dan bank anda.",
+        "zh": "阿姨您好，请不要打开这个文件 🙏 这是伪装成结婚请柬的 .apk 应用程序，会偷取手机里的银行验证码。如果已经安装了，请马上拨打 NSRC 997 并联系银行。"
+      }
+    },
+    {
+      "index": 8, "time": "12/03/2026, 09:05", "sender": "Kak Long",
+      "text": "Auntie, whose wedding ah?",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 9, "time": "12/03/2026, 09:07", "sender": "Auntie Mei",
+      "text": "Don't know, someone forwarded to me 😅",
+      "score": 5, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 10, "time": "12/03/2026, 10:20", "sender": "Ayah",
+      "text": "Jem teruk kat Federal Highway pagi ni",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 11, "time": "12/03/2026, 10:45", "sender": "Mak",
+      "text": "Hati-hati drive",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 12, "time": "12/03/2026, 11:30", "sender": "Uncle Raju",
+      "text": "Pos Laju: Your parcel MY2938471 is on hold due to incomplete address. Update within 24 hours or it will be returned: https://poslaju-my.delivery-track.top/update or call 011-0000 4821",
+      "score": 88, "level": "danger",
+      "reasons": [
+        {
+          "type": "link_lookalike",
+          "evidence": "poslaju-my.delivery-track.top",
+          "explanation": "This link only looks like Pos Laju. The real website is pos.com.my — this one belongs to someone else."
+        },
+        {
+          "type": "link_risky_tld",
+          "evidence": ".top",
+          "explanation": "The link ends in \".top\", a cheap web address often used by scam sites."
+        },
+        {
+          "type": "impersonation",
+          "evidence": "Pos Laju",
+          "explanation": "The message pretends to come from Pos Laju. Delivery companies don't send address updates through forwarded WhatsApp messages."
+        },
+        {
+          "type": "urgency",
+          "evidence": "within 24 hours",
+          "explanation": "It rushes you with a deadline so you act before you think."
+        }
+      ],
+      "extracted": {
+        "phones": ["011-0000 4821"],
+        "accounts": [],
+        "links": ["https://poslaju-my.delivery-track.top/update"]
+      },
+      "replies": {
+        "en": "Uncle, I think this one is a scam 🙏 The link is not the real Pos Laju website (pos.com.my). Please don't click it or call the number. If you already entered any details, call NSRC 997 and your bank.",
+        "ms": "Uncle, saya rasa ini penipuan 🙏 Pautan ini bukan laman web Pos Laju yang sebenar (pos.com.my). Tolong jangan klik atau telefon nombor itu. Kalau sudah isi apa-apa maklumat, hubungi NSRC 997 dan bank anda.",
+        "zh": "Uncle，这个应该是诈骗 🙏 这个链接不是 Pos Laju 的官方网站（pos.com.my）。请不要点击，也不要拨打那个号码。如果已经填写了资料，请马上拨打 NSRC 997 并联系银行。"
+      }
+    },
+    {
+      "index": 13, "time": "12/03/2026, 11:32", "sender": "Adik",
+      "text": "Uncle, that one looks weird la",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 14, "time": "12/03/2026, 11:35", "sender": "Uncle Raju",
+      "text": "Really? Looks official leh",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 15, "time": "12/03/2026, 12:00", "sender": "Auntie Mei",
+      "text": "大家吃饭了吗？",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 16, "time": "12/03/2026, 12:05", "sender": "Mak",
+      "text": "Dah, makan nasi lemak tadi",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 17, "time": "12/03/2026, 13:15", "sender": "Kak Long",
+      "text": "Photos from last weekend at Port Dickson 📸",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 18, "time": "12/03/2026, 14:00", "sender": "Ayah",
+      "text": "URGENT!! Segera forward kepada 10 group. WhatsApp akan caj RM5 sebulan mulai esok kalau tak share!",
+      "score": 42, "level": "watch",
+      "reasons": [
+        {
+          "type": "urgency",
+          "evidence": "URGENT",
+          "explanation": "Shouting \"urgent\" is a common trick to make people share before checking."
+        },
+        {
+          "type": "urgency",
+          "evidence": "Segera forward",
+          "explanation": "It asks everyone to forward it right away. WhatsApp never announces charges through chain messages."
+        }
+      ],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": {
+        "en": "Hi Ayah, don't worry, this message is a hoax 😊 WhatsApp is not charging RM5. No need to forward it to other groups.",
+        "ms": "Hai Ayah, jangan risau, mesej ini palsu 😊 WhatsApp tidak akan caj RM5. Tak perlu forward ke group lain.",
+        "zh": "爸爸您好，别担心，这是假消息 😊 WhatsApp 不会收费 RM5，不需要转发到其他群组。"
+      }
+    },
+    {
+      "index": 19, "time": "12/03/2026, 14:05", "sender": "Adik",
+      "text": "Ayah that's a hoax 😂",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 20, "time": "12/03/2026, 14:10", "sender": "Ayah",
+      "text": "Oh ok sorry",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 21, "time": "12/03/2026, 16:30", "sender": "Auntie Mei",
+      "text": "Saturday I bring kuih 🍡",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 22, "time": "12/03/2026, 17:00", "sender": "Mak",
+      "text": "Terima kasih Mei!",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 23, "time": "12/03/2026, 18:20", "sender": "Uncle Raju",
+      "text": "Anyone know what time the kenduri starts?",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 24, "time": "12/03/2026, 18:25", "sender": "Kak Long",
+      "text": "7pm uncle, after maghrib",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    },
+    {
+      "index": 25, "time": "12/03/2026, 21:00", "sender": "Mak",
+      "text": "Selamat malam semua 🌙",
+      "score": 0, "level": "safe", "reasons": [],
+      "extracted": { "phones": [], "accounts": [], "links": [] },
+      "replies": { "en": "", "ms": "", "zh": "" }
+    }
+  ]
+}
