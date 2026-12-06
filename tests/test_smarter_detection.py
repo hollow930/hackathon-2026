@@ -163,9 +163,65 @@ def test_sample_chat_shows_linked_scams_and_a_safe_warning():
 
 # ------------------------------------------------------------------ labelled test set
 def test_labelled_set_scores_do_not_get_worse():
-    """First measured run: 85.5% of scams caught, 12% false alarms. Don't slip below that."""
+    """The rules were tuned on this set (now 100% caught, 0% false alarms), so it guards
+    against regressions only; it is not an honest accuracy figure."""
     from detector.evaluate import evaluate, load_labelled
     r = evaluate(load_labelled())
     assert r["scams"] >= 70 and r["safe"] >= 70
-    assert r["catch_rate"] >= 85.0, r["mistakes"]
-    assert r["false_alarm_rate"] <= 12.0, r["mistakes"]
+    assert r["catch_rate"] >= 97.0, r["mistakes"]
+    assert r["false_alarm_rate"] <= 3.0, r["mistakes"]
+
+
+# ------------------------------------------------------------------ scam types added after the first evaluation
+@pytest.mark.parametrize("text", [
+    "Grandpa it's me, I had a small accident and I'm at the hospital, my wallet is gone. Can you transfer RM900 to my friend's account? Explain later",
+    "Ma I'm stranded at the airport in Bangkok, my card is not working. Please send RM1,500, I'll pay you back when I come back",
+    "Hello my love, I am an offshore engineer in the North Sea. I have a parcel of gold to send you but customs need RM2,000 clearance first",
+    "Darling, immigration requires me to pay a release fee before I can fly to KL. Help me just this one time",
+    "Tuan, saman trafik tertunggak RM300. Jelaskan hari ini atau anda akan ditangkap. Bayar di jpj-saman.xyz",
+    "This is the magistrate court. You have an outstanding summons, settle immediately or you will be arrested",
+    "Your WhatsApp account will be deleted in 24 hours. Reply with the 6 digit code sent to your phone",
+    "Sorry I sent my verification code to your number by mistake, can you send it back to me?",
+    "Eh tolong bagi kod yang masuk tadi, tersalah hantar",
+    "My colleague invested RM1,000 and withdrew RM4,000 after two weeks. Admin only accepts 20 members per round",
+    "Robot trading app, never lose, I already got back 5x my money, you want link?",
+    "Earn RM50 per review! Just like videos on TikTok for our clients. Simple tasks, paid daily",
+    "Online task job: rate products on Shopee and earn commission, RM100 per order completed",
+    "Kalau tak bayar hutang hari ni kami akan datang rumah kau malam ni",
+    "Pay your debt today or we will come to your office and tell your boss",
+    "Confirm legit bro, put RM1k get back RM3k in 7 days, no tipu one",
+])
+def test_more_scam_types_are_flagged(text):
+    m = check(text)
+    assert m["level"] != "safe" and m["warning"] is False, (text, m["score"])
+
+
+@pytest.mark.parametrize("text", [
+    "Dad is in the hospital for a check-up, visiting hours are 6-8pm",
+    "My card is not working at the petrol station, so weird. Will call the bank",
+    "Bought new badminton court shoes, the tennis court near us closed",
+    "I'm looking for a part-time job near Bangsar, anyone hiring?",
+    "Already paid the registration fee for the marathon, see you all there!",
+    "Paid the RM1.50 delivery fee on Shopee checkout, arriving Thursday",
+    "My account was suspended on Instagram for no reason lol, appealed already",
+    "I forgot my password again, had to reset it",
+    "Selected as class monitor this year, so proud of Adam",
+    "Won the lucky draw at the CNY dinner, got an air fryer!",
+    "Remember banks will never ask for your OTP. If someone calls asking, hang up",
+    "The court case for the land is finally settled, thank God",
+    "Simple tasks for today: groceries, laundry, pick up the kids",
+    "Got back double the points from the 11.11 sale lol",
+    "Explain later, driving now",
+    "My daughter is stuck at the airport because the flight is delayed 3 hours",
+    "The new trading app my bank launched has nicer charts",
+    "Remember to pay the delivery fee when the furniture arrives",
+    "I sent the photos to you by mistake, meant for Anne",
+    "Sweetheart, dinner is ready",
+    "Bayar hutang kat Uncle Leo dah settle ke?",
+])
+def test_more_everyday_messages_stay_safe(text):
+    assert check(text)["level"] == "safe", (text, check(text)["reasons"])
+
+
+def test_clean_up_keeps_amounts_like_rm1k():
+    assert clean_text("put RM1k get back RM3k") == "put RM1k get back RM3k"

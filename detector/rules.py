@@ -64,7 +64,7 @@ def _compile_mixed(terms):
 # Scammers dodge keyword filters with "S E G E R A" or "d1bekukan". Phrase lists
 # are matched against a cleaned copy of the text; links and numbers use the original.
 _SPACED_RE = re.compile(r"(?<![\w.])(?:[A-Za-z][ .]){3,}[A-Za-z](?![\w])")
-_LEET_RE = re.compile(r"(?<=[A-Za-z])[01345@$](?=[A-Za-z])")
+_LEET_RE = re.compile(r"(?<=[A-Za-z])(?<!RM)(?<!rm)(?<!Rm)[01345@$](?=[A-Za-z])")
 _LEET = {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "@": "a", "$": "s"}
 
 
@@ -84,7 +84,14 @@ URGENCY_RE = _compile_mixed([
     r"today only", r"expires? today", r"limited (?:slots?|seats?|time|offer|places?)", r"slots? (?:are )?limited",
     r"before it'?s too late", r"emergency", r"in (?:a bit of |big |serious )?trouble", r"(?:extreme|real|great) danger",
     r"legal action", r"arrest warrant", r"(?:don'?t|do not) (?:tell|share (?:this |it )?with) (?:anyone|anybody)", r"confidential (?:case|matter)", r"keep (?:this|it) (?:a )?secret",
+    # emergency stories used to rush family into paying
+    r"(?:stuck|stranded) (?:at|in) (?:the )?(?:hospital|immigration|police station|overseas)",
+    r"(?:in|at) (?:the )?(?:hospital|ICU)\b[^.!?\n]{0,40}?\b(?:card|wallet|money|pay|bank)",
+    r"my (?:card|atm|bank card) (?:can'?t|cannot|doesn'?t|does not|is not|isn'?t) (?:work|working)",
+    r"(?:will )?explain later", r"(?:to|into) my friend'?s? (?:account|number)",
+    r"(?:sent|send) (?:it |the code |a code )?(?:to you )?by mistake", r"wrongly sent",
     # Bahasa Melayu
+    r"tersalah hantar", r"terkandas", r"nanti (?:saya |aku )?(?:cerita|terang)",
     r"segera", r"sekarang juga", r"dengan segera", r"dalam masa 24 jam", r"tindakan undang-undang",
     r"waran tangkap", r"peluang terakhir", r"notis terakhir", r"kecemasan", r"dalam bahaya", r"tempat terhad",
     r"jangan beritahu sesiapa", r"rahsiakan",
@@ -95,7 +102,7 @@ URGENCY_RE = _compile_mixed([
 OFFICIAL_RE = _compile_mixed([
     r"PDRM", r"polis", r"police", r"LHDN", r"Lembaga Hasil", r"Bank Negara", r"BNM",
     r"Pos ?Laju", r"J&T", r"DHL", r"Ninja ?Van", r"GDex", r"Maybank", r"CIMB",
-    r"mahkamah", r"(?<!food )court", r"Macau", r"JPJ",
+    r"mahkamah", r"(?<!food )(?<!futsal )(?<!tennis )(?<!squash )(?<!badminton )(?<!basketball )court", r"Macau", r"JPJ",
     r"Touch ?'?n ?Go", r"KWSP", r"EPF", r"PERKESO", r"SOCSO",
     r"kerajaan", r"government", r"tax office", r"Jabatan Kebajikan",
     r"政府", r"警察", r"法庭", r"国家银行", r"马来西亚国家银行", r"税务局",
@@ -121,7 +128,12 @@ MONEY_ASK_RE = _compile_mixed([
     rf"(?:send|transfer|pay|give|lend|bank[- ]?in|hantar|bayar|beri)\s+(?:me|us|saya)\s+(?:{_AMOUNT})",
     rf"(?:please|pls|kindly|tolong)\s+(?:send|transfer|pay|bank[- ]?in|hantar|bayar)\s+(?:{_AMOUNT})",
     rf"(?:need|borrow|pinjam|perlukan|nak)\s+(?:to borrow\s+)?(?:{_AMOUNT})",
-    r"(?:processing|registration|admin(?:istration)?|activation|handling|release|clearance|delivery|unlock(?:ing)?) fees?",
+    r"(?<!free )(?:processing|registration|admin(?:istration)?|activation|handling|release|clearance|unlock(?:ing)?) fees?",
+    r"(?:unpaid|outstanding|pending) (?:delivery|shipping|redelivery) (?:fees?|charges?)", r"redelivery (?:fees?|charges?)",
+    rf"(?:can|could) (?:you|u)\s+(?:please\s+)?(?:send|transfer|bank[- ]?in|pay|lend|hantar|bayar)\s+(?:me\s+)?(?:{_AMOUNT})",
+    r"need (?:you|u) to (?:pay|transfer|send|bank[- ]?in)", r"(?:says?|said) I (?:need|have) to pay",
+    r"(?:pay|settle) your (?:debt|loan)", r"bayar hutang\s+(?:kau|awak|anda|you|RM\s?\d)",
+    r"(?:pay|repay|return)\b[^.!?\n]{0,15}?\bwhen I (?:arrive|land|come back|get there|get back)",
     r"fees? (?:is |are )?(?:required|apply|applies|needed)", r"to unlock",
     r"yuran (?:pemprosesan|pendaftaran|pengendalian)", r"手续费", r"押金",
     r"(?:can|could|pls|please|tolong)\s+(?:you\s+)?help\s+(?:me\s+)?(?:to\s+)?(?:pay|transfer|bank[- ]?in|settle|cover)\s+(?:for\s+)?(?:my|the|our)\s+(?:rent|bills?|fees?|loan|debt|hospital|deposit|fine|car|room|tuition)",
@@ -138,11 +150,14 @@ MONEY_ORDER_RE = re.compile(
 )
 
 CREDENTIAL_RE = _compile_mixed([
-    r"TAC", r"OTP", r"(?-i:PIN)", r"PIN (?:number|code)", r"nombor PIN", r"password", r"kata laluan",
+    r"TAC", r"OTP", r"(?-i:PIN)", r"PIN (?:number|code)", r"nombor PIN", r"(?<!my )(?<!wrong )(?<!forgot )password", r"kata laluan",
     r"(?:personal )?bank(?:ing)? (?:information|details|login|account details)", r"card (?:number|details)", r"CVV",
     r"maklumat (?:bank|perbankan)", r"验证码", r"密码", r"银行资料",
     r"(?:send|give|upload|share|submit|hantar|bagi|berikan|whatsapp)\b[^.!?\n]{0,30}?\b(?:IC|MyKad|identity card|kad pengenalan)",
-    r"(?:IC|MyKad) (?:photo|picture|front and back|depan (?:dan )?belakang)", r"身份证.{0,6}(?:照片|正反面)",
+    r"(?:IC|MyKad) (?:photo|picture|front and back|depan (?:dan )?belakang)",
+    r"\d[- ]?digit (?:code|number|pin|kod)", r"kod \d[- ]?digit", r"(?:verification|security|login|whatsapp|sms) code",
+    r"code (?:you just|that you just|you) (?:received|got)", r"(?:kod|code) (?:yang )?(?:masuk|dapat|diterima)",
+    r"kod (?:pengesahan|verifikasi)", r"身份证.{0,6}(?:照片|正反面)",
 ])
 
 INVESTMENT_RE = _compile_mixed([
@@ -159,13 +174,17 @@ INVESTMENT_RE = _compile_mixed([
     r"confirm (?:can )?(?:make|earn|dapat|got|get)\s+(?:money|duit|untung|profit)", r"confirm (?:untung|profit|win)",
     r"sure (?:win|profit|untung)", r"(?:put|invest|masuk|letak|top ?up)\s+(?:RM)?\s?\d+k?\s+(?:get|dapat|jadi|become)\s+(?:back\s+)?(?:RM)?\s?\d+k?",
     r"\d+k\s+(?:jadi|become)\s+\d+k",
+    r"(?:put|invest(?:ed)?|masuk|top(?:ped)? ?up)\s+(?:in\s+)?(?:RM)?\s?\d[\d,]*k?\b[^.!?\n]{0,40}?\b(?:took out|take out|withdr[ae]w\w*|got back|get back|dapat|keluar)\s+(?:RM)?\s?\d",
+    r"(?:only )?(?:takes?|accepts?) \d+ (?:people|members|pax|orang)\b[^.!?\n]{0,15}?\b(?:per|each|this) (?:batch|round|month|group)",
+    r"(?:AI|auto(?:matic)?|robot) trading", r"trading (?:bot|robot)", r"never los(?:es|e|ing)",
+    r"(?:got|get|earn\w*|dapat) (?:back )?(?:double|triple|\d+x|\d+ times) (?:of )?(?:my|your|the|their)? ?(?:money|investment|capital|modal|duit)",
 ])
 
 PRIZE_RE = _compile_mixed([
-    r"you(?:'ve| have)? (?:been )?(?:selected|chosen|shortlisted)", r"you(?:'ve| have)? won",
+    r"you(?:'ve| have)? (?:been )?(?:selected|chosen|shortlisted)(?! as\b)", r"you(?:'ve| have)? won",
     r"congrat(?:s|ulations)\b[^.!?\n]{0,40}?\b(?:won|winner|selected|receive|claim|prize|reward)",
     r"claim (?:your|it|now|at|here|the|my)", r"free (?:\d[\d,]*|gifts?|rewards?|points|credits|iphone|vouchers?)",
-    r"\d[\d,]* free", r"fully funded", r"lucky draw", r"giveaway", r"\d{2}% off",
+    r"\d[\d,]* free", r"fully funded", r"(?:you(?:'ve| have)? (?:won|been chosen)|winner of) (?:in )?(?:our |the |a )?lucky draw", r"giveaway", r"\d{2}% off",
     r"financial assistance", r"cash (?:prize|reward)", r"nigerian prince", r"unclaimed (?:funds|money)",
     r"(?:\$|RM)\s?\d+ million",
     r"bantuan kewangan", r"anda (?:telah )?terpilih", r"tahniah\b[^.!?\n]{0,40}?\b(?:menang|terpilih|hadiah)",
@@ -180,7 +199,11 @@ PRIZE_RE = _compile_mixed([
 ])
 
 JOB_RE = _compile_mixed([
-    r"part[- ]time (?:job|work)", r"urgent hiring", r"online assistants?",
+    r"(?<!looking for a )(?<!need a )(?<!find a )(?<!want a )part[- ]time (?:job|work)",
+    r"(?:RM|\$)\s?\d[\d,]* (?:per|a|for each|each) (?:task|order|review|like|click|video|rating)",
+    r"(?:simple|easy|remote|online) tasks? (?:job|work|from home|and earn|to earn|for (?:commission|money))",
+    r"(?:remote|online) task job", r"task[- ]based (?:job|work)",
+    r"(?:rate|review|like) (?:hotels?|products?|restaurants?|apps?|videos?) (?:online|on google)", r"urgent hiring", r"online assistants?",
     r"earn (?:RM|\$)\s?\d[\d,]*[^.!?\n]{0,15}?(?:daily|per day|a day|weekly|per week|an hour|per hour)",
     r"(?:RM|\$)\s?\d[\d,]* (?:per|a) day", r"earn\w*\b[^.!?\n]{0,40}?\bfrom home",
     r"work[- ]from[- ]home (?:job|opportunit\w*)", r"no experience (?:needed|required)", r"no interview",
@@ -192,11 +215,13 @@ ACCOUNT_ALERT_RE = _compile_mixed([
     r"security alert", r"unusual (?:login|activity|sign[- ]?in|transaction)",
     r"unrecogni[sz]ed (?:transaction|login|device|activity|sign[- ]?in)",
     r"(?:login|sign[- ]?in|access)\b[^.!?\n]{0,15}?\bfrom (?:a|an) (?:new|unknown|unrecogni[sz]ed) device",
-    r"account (?:has been |is |was |will be )?(?:temporarily )?(?:suspended|restricted|locked|frozen|blocked|disabled|deactivated|terminated)",
+    r"(?<!my )account (?:has been |is |was |will be )?(?:temporarily )?(?:suspended|restricted|locked|frozen|blocked|disabled|deactivated|terminated)",
     r"verify (?:your )?(?:account|identity|details|information)", r"verify (?:immediately|now|here)",
     r"update your (?:billing |payment |bank |account |personal |delivery )?(?:details|information|info|address)",
     r"payment (?:has )?failed", r"(?:cannot|could not|can'?t) be delivered", r"incomplete address",
     r"confirm your (?:identity|account|details)",
+    r"(?:whatsapp|account|akaun|subscription|membership|number)\b[^.!?\n]{0,25}?\b(?:will|akan) (?:expire|tamat|be (?:deleted|deactivated|closed|terminated))",
+    r"(?:unpaid|outstanding) (?:fines?|summons|saman|amount|balance|tax|bills?)", r"saman (?:tertunggak|belum (?:dibayar|dijelaskan))",
     r"akaun (?:anda )?(?:telah |akan )?(?:dibekukan|digantung|disekat|ditutup)", r"sahkan (?:akaun|identiti)",
     r"账户.{0,4}(?:冻结|异常|被锁)", r"冻结", r"验证您的",
 ])
@@ -205,7 +230,20 @@ THREAT_RE = _compile_mixed([
     r"we know what you did", r"or (?:else|we will|we'll|i will|i'll) (?:tell|share|post|send|leak|expose|report)",
     r"(?:leak|expose|share|post) your (?:photos?|videos?|secrets?|pictures?)", r"intimate (?:photos?|videos?)",
     r"we have your (?:photos?|videos?|data|pictures?)",
-    r"kalau tak\b[^.!?\n]{0,25}?\b(?:sebarkan|dedahkan)", r"否则.{0,10}(?:曝光|公开)",
+    r"kalau tak\b[^.!?\n]{0,80}?\b(?:sebarkan|dedahkan|datang)", r"sebarkan (?:gambar|video|foto)",
+    r"(?:you )?will be arrested", r"(?:anda |kau |awak )?akan ditangkap",
+    r"(?:we|i) (?:will|'ll) (?:come|go) to your (?:house|home|office|work)",
+    r"(?:kami|aku|kita) akan (?:datang|cari) (?:ke )?(?:rumah|tempat kerja)", r"否则.{0,10}(?:曝光|公开)",
+])
+
+# Romance / "overseas friend" scams: a stranger with a sad story who needs fees paid.
+ROMANCE_RE = _compile_mixed([
+    r"(?:us|un|american|british|uk) (?:army|soldier|military|navy|marine|doctor|engineer|general)",
+    r"(?:army|military|navy) (?:doctor|officer|general|surgeon)", r"(?:oil rig|offshore) (?:engineer|worker)",
+    r"peacekeeping", r"send you (?:my )?(?:savings|money|gold|package|gift|parcel|inheritance)",
+    r"(?:held|detained) (?:at|in|by) (?:the )?(?:airport|immigration)",
+    r"immigration (?:says|said|wants|needs|requires)",
+    r"(?:help me|tolong) (?:just )?(?:this )?one time", r"when I (?:arrive|land) (?:in|at)? ?(?:malaysia|KL)?",
 ])
 
 # A parcel "held at customs" is everyday news, unless someone wants a fee for it.
@@ -213,6 +251,14 @@ CUSTOMS_RE = _compile_mixed([
     r"(?:stuck|held|detained|on hold|seized) (?:at|by|in) (?:the )?customs", r"ditahan (?:oleh |di )?kastam",
     r"被海关扣",
 ])
+
+# "Paid the RM1.50 delivery fee" reports a payment already made; it isn't asking for one.
+PAID_RE = re.compile(
+    r"(?:(?<![\w])(?:i|we|already|just|have|has|had)\s+|^|(?<=[.!?]\s))paid(?![\w])"
+    r"|(?<![\w])(?:dah|sudah|saya dah|saya sudah) bayar(?![\w])|已付",
+    re.IGNORECASE | re.MULTILINE,
+)
+FEE_RE = re.compile(r"fees?$|yuran|手续费", re.IGNORECASE)
 
 # Words people use when WARNING others about scams ("hati-hati, scam!").
 # A warning is ABOUT scams: it names the scam ...
@@ -223,14 +269,20 @@ SCAM_TOPIC_RE = _compile_mixed([
 ])
 # ... or tells people to be careful about something that looks suspicious.
 WARNING_RE = _compile_mixed([
-    r"beware", r"be careful", r"careful", r"watch out", r"stay safe", r"stay alert",
+    r"beware", r"(?:will )?never (?:ask|call|request|minta)", r"hang up", r"tidak akan (?:minta|meminta)",
+    r"be careful", r"careful", r"watch out", r"stay safe", r"stay alert",
     r"(?:don'?t|do not|never) (?:click|tap|open|reply|share|give|transfer|pay|fall for|trust|believe|send)",
     r"fake (?:message|link|website|news|call|calls|sms|account|page)",
-    r"hati[- ]hati", r"berhati[- ]hati", r"awas", r"waspada", r"tipu",
+    r"hati[- ]hati", r"berhati[- ]hati", r"awas", r"waspada",
     r"jangan (?:klik|tekan|buka|layan|balas|kongsi|bagi|beri|percaya|transfer|bayar|tertipu)",
-    r"小心", r"注意", r"不要点击", r"别点", r"不要相信", r"提防",
+    r"小心", r"注意", r"不会.{0,6}(?:要求|打电话)", r"不要点击", r"别点", r"不要相信", r"提防",
 ])
 # "Is this a scam?" means someone is ASKING, not warning.
+# "No tipu", "not a scam", "100% legit": a promise scammers make, never a warning.
+REASSURE_RE = _compile_mixed([
+    r"(?:no|not|bukan|tak|tidak) (?:a )?(?:tipu|scam|penipuan|fake)", r"(?:100%|confirm|totally) legit", r"bukan scam",
+    r"不是骗",
+])
 ASKING_RE = re.compile(
     r"(?:scam|tipu|real|genuine|legit|betul|benar)\s*(?:or not|ke|kah|tak|tidak)?\s*\?|betul ke|is (?:this|it) (?:real|true|legit)"
     r"|真的吗|是不是骗",
@@ -420,6 +472,7 @@ EXPLANATIONS = {
     "apk": "This asks you to install an app file from outside the Play Store, which scammers use to take over phones and bank accounts.",
     "urgency": "It tries to rush you into acting quickly, a common pressure trick used by scammers.",
     "family": "It claims to be a family member on a new number, a common trick before asking for money; call their old number to check.",
+    "romance": "It tells a sad or exciting story from a stranger far away, then asks for fees; this is how romance and \"overseas friend\" scams work.",
     "official": "It mentions \"{e}\"; scammers often pretend to be official bodies, banks or couriers to seem trustworthy.",
     "money_ask": "It asks you to send money or pay a fee; check with the person by phone before paying anything.",
     "money_word": "It asks for money or secret banking details; real banks and government offices never ask for these over chat.",
@@ -514,6 +567,8 @@ def score_message(message: dict) -> dict:
             add("impersonation", m.group(0), EXPLANATIONS["official"].format(e=m.group(0)), OFFICIAL_NAME_WEIGHT)
 
     asks = _all(MONEY_ASK_RE, text) + [m.group(1) for m in MONEY_ORDER_RE.finditer(text)]
+    if PAID_RE.search(text) and not (extracted["links"] or extracted["phones"] or extracted["accounts"]):
+        asks = [a for a in asks if not FEE_RE.search(a)]
     creds = _all(CREDENTIAL_RE, text)
     words = _all(MONEY_WORD_RE, text)
     if asks:
@@ -526,6 +581,12 @@ def score_message(message: dict) -> dict:
         add("money_request", words[0], EXPLANATIONS["money_word"], MONEY_WORD_WEIGHT)
     if len({w.lower() for w in asks + creds + words}) >= 2:
         repeats.add("money_request")
+
+    romance = _all(ROMANCE_RE, text)
+    if romance:
+        add("impersonation", romance[0], EXPLANATIONS["romance"])
+        if len(romance) >= 2:
+            repeats.add("impersonation")
 
     add_all("investment", INVESTMENT_RE, EXPLANATIONS["investment"])
     add_all("prize_offer", PRIZE_RE, EXPLANATIONS["prize_offer"])
@@ -573,7 +634,7 @@ def is_warning(raw: str, text: str, extracted: dict, found: dict, asks: list, sc
     # "be careful driving" is not a scam warning: it needs a scam word, or a caution
     # word about something that looks suspicious
     about_scam = SCAM_TOPIC_RE.search(text) or (WARNING_RE.search(text) and score > 0)
-    if not about_scam or ASKING_RE.search(text):
+    if not about_scam or ASKING_RE.search(text) or REASSURE_RE.search(text):
         return False
     if "apk" in found or "threat" in found or extracted["accounts"]:
         return False

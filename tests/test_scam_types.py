@@ -67,7 +67,7 @@ SCAMS = [
     ("We know what you did last summer. Send RM500 or we will tell your mother.",
      "threat", "red"),
     ("I am a prince with $45 million but my account is locked because I forgot my password. Kindly send RM50.",
-     "money_request", "red"),
+     "money_request", "orange"),  # "my account" reads as his own story
     ("Send RM50 to unlock premium features.", "money_request", "yellow"),
 ]
 

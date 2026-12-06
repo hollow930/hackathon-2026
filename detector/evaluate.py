@@ -1,7 +1,11 @@
 """Measure Bising on the labelled test set (sample_data/labelled_messages.json).
 
-    python -m detector.evaluate            # summary + every mistake
-    python -m detector.evaluate --quiet    # summary only
+    python -m detector.evaluate                                   # summary + every mistake
+    python -m detector.evaluate --quiet                           # summary only
+    python -m detector.evaluate sample_data/labelled_fresh.json   # another labelled file
+
+The rules were tuned using labelled_messages.json, so its score is flattering.
+For an honest number, measure a fresh file the rules have never seen.
 
 A scam is "caught" when Bising flags it (yellow, orange or red). A safe message
 is a "false alarm" when Bising flags it. Each message is checked on its own,
@@ -56,7 +60,10 @@ def evaluate(items: list[dict]) -> dict:
 
 
 def main(argv: list[str]) -> None:
-    r = evaluate(load_labelled())
+    files = [a for a in argv if not a.startswith("--")]
+    path = Path(files[0]) if files else LABELLED_FILE
+    r = evaluate(load_labelled(path))
+    print(f"File: {path.name}")
     print(f"Labelled messages: {r['scams']} scams, {r['safe']} safe")
     print(f"Catches {r['caught']} of {r['scams']} scams ({r['catch_rate']}%)")
     print(f"False alarms on {r['false_alarms']} of {r['safe']} normal messages ({r['false_alarm_rate']}%)")
