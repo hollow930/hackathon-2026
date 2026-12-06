@@ -68,6 +68,9 @@ DEFAULTS = {
     "threat": {"en": "it threatens you to get money",
                "ms": "ia mengugut anda untuk dapatkan wang",
                "zh": "它威胁你要钱"},
+    "linked_messages": {"en": "it is part of a scam spread over several messages, like a \"new number\" followed by a money request",
+                        "ms": "ia sebahagian daripada penipuan dalam beberapa mesej, seperti \"nombor baru\" diikuti permintaan wang",
+                        "zh": "它是分几条信息进行的骗局的一部分，例如先说“换了新号码”再要钱"},
     "link_unknown": {"en": "it links to an unknown website",
                      "ms": "ia ada pautan ke laman web yang tidak dikenali",
                      "zh": "它包含来历不明的网站链接"},
@@ -112,12 +115,18 @@ def build_replies(reasons: list[dict]) -> dict:
         if t in types or (t.startswith("link_") and any(x.startswith("link_") for x in types)):
             continue
         types.append(t)
+    if len(types) > 1 and "linked_messages" in types:
+        types.remove("linked_messages")  # the scam's own type gives the better reply
     types = types[:MAX_REASONS]
     replies = {}
     for lang in LANGS:
         generic = templates["generic"].get(lang) or DEFAULTS["generic"][lang]
         if "{reasons}" not in generic:  # full-reply templates
-            replies[lang] = templates.get(types[0], {}).get(lang) or generic
+            own = templates.get(types[0], {}).get(lang)
+            # a built-in short phrase is not a full reply; use the generic one instead
+            if not own or own == DEFAULTS.get(types[0], {}).get(lang):
+                own = generic
+            replies[lang] = own
             continue
         phrases = [templates.get(t, {}).get(lang) or DEFAULTS.get(t, {}).get(lang, "") for t in types]
         phrases = [p.rstrip("。.!") for p in phrases if p]

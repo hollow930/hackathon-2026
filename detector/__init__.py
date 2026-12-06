@@ -34,12 +34,11 @@ def color_for(probability: int) -> str:
     return "none"
 
 
-def analyse_message(message: dict) -> dict:
+def _build(message: dict, result: dict) -> dict:
+    """Turn a message and its score_message() result into the API shape."""
     from .replies import build_replies
     from .rescue import build_rescue_steps
-    from .rules import score_message
 
-    result = score_message(message)
     score = result["score"]
     level = level_for(score)
     # Safe messages are "noise": no reasons shown, nothing to reply to.
@@ -58,7 +57,29 @@ def analyse_message(message: dict) -> dict:
         "extracted": result["extracted"],
         "replies": build_replies(reasons),
         "rescue_steps": build_rescue_steps(reasons),
+        # True when the message warns people ABOUT a scam ("hati-hati, scam!").
+        "warning": bool(result.get("warning")),
+        # Indexes of other messages that belong to the same scam.
+        "linked": list(result.get("linked", [])) if level != "safe" else [],
     }
+
+
+def analyse_message(message: dict) -> dict:
+    """Score one message on its own (no links to other messages)."""
+    from .rules import score_message
+
+    return _build(message, score_message(message))
+
+
+def _analyse_parsed(parsed: list[dict]) -> dict:
+    from .conversation import link_messages
+    from .rules import score_message
+
+    results = [score_message(m) for m in parsed]
+    link_messages(parsed, results)
+    for r in results:  # list positions -> the messages' own index values
+        r["linked"] = [parsed[p]["index"] for p in r.get("linked", [])]
+    return _summary([_build(m, r) for m, r in zip(parsed, results)])
 
 
 def _summary(messages: list[dict]) -> dict:
@@ -70,10 +91,10 @@ def _summary(messages: list[dict]) -> dict:
 
 
 def analyse_chat(text: str) -> dict:
-    """Parse a WhatsApp export and score every message."""
+    """Parse a WhatsApp export, score every message, then link messages that belong together."""
     from .parser import parse_chat
 
-    return _summary([analyse_message(m) for m in parse_chat(text)])
+    return _analyse_parsed(parse_chat(text))
 
 
 PASTED_SENDER = "Pasted message"
@@ -86,4 +107,4 @@ def analyse_text(text: str) -> dict:
     parsed = parse_chat(text)
     if not parsed:
         parsed = [_finish({"index": 0, "time": "", "sender": PASTED_SENDER, "text": text})]
-    return _summary([analyse_message(m) for m in parsed])
+    return _analyse_parsed(parsed)

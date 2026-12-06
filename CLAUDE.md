@@ -54,6 +54,10 @@ Response:
       "replies": { "en": str, "ms": str, "zh": str },
       "rescue_steps": { "en": [str], "ms": [str], "zh": [str] }   (what to do if already clicked
                       or paid; from detector/rescue_steps.json; empty lists for safe messages)
+      "warning": bool,               (true when the message warns people ABOUT a scam, e.g.
+                      "hati-hati, scam!"; such messages are kept safe)
+      "linked": [int]                (indexes of other messages in the same scam, e.g. "new number"
+                      then a money request from the same sender; empty for safe messages)
     }
   ]
 }
@@ -61,7 +65,8 @@ Response:
 Levels: danger >= 60, watch 30–59, safe < 30.
 Colours: red >= 80 (very likely scam), orange 60–79 (likely), yellow 30–59 (possible), none < 30.
 Reason types: link_lookalike, link_shortener, link_risky_tld, link_unknown, apk, urgency, impersonation,
-money_request, investment, prize_offer, job_offer, account_alert, threat.
+money_request, investment, prize_offer, job_offer, account_alert, threat, linked_messages
+(linked_messages = part of a scam spread over several messages; detector/conversation.py).
 
 ## Detection signals
 - Lookalike / shortened links, raw IP links, punycode (xn--), risky TLDs (.top .xyz .click .icu .shop .live)
@@ -76,6 +81,13 @@ money_request, investment, prize_offer, job_offer, account_alert, threat.
 - Fake account or delivery alerts: security alert, unusual login, account suspended, payment failed, update your details
 - Threats / blackmail: "we know what you did", "or we will tell…"
 - Links on unknown sites, or with words like "verify" / "rewards" in the website name
+- Malaysian scam types: fake government aid (STR, Sumbangan Tunai), customs fees, crypto/USDT groups,
+  Touch 'n Go / Shopee refunds, requests for MyKad photos, Manglish money promises ("put 5k get back 15k")
+- Text is cleaned first: "S E G E R A" -> "SEGERA", "d1bekukan" -> "dibekukan"
+- Warnings about scams (scam / beware / hati-hati / jangan klik / 小心) are kept safe, unless they still
+  carry a real scam link, an .apk, a bank account or a money request
+- Across the chat: "new number" then money from the same sender, a sender's first message being a
+  "new number" claim, and phone/account numbers that also appear in a likely scam
 
 ## Response guidance shown to users
 - Check extracted phone numbers / bank accounts on Semak Mule: https://semakmule.rmp.gov.my
