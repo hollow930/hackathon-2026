@@ -76,8 +76,10 @@ Tuned for the scams Malaysian families actually see, in English, BM and 中文:
 
 ### How well it works
 
-*Catches **X%** of scams, with false alarms on **Y%** of normal messages* (placeholder until
-the evaluation script runs). Measured on [`sample_data/labelled_messages.json`](sample_data/labelled_messages.json):
+*Catches **86%** of scams, with false alarms on **11%** of normal messages* (provisional,
+to be replaced by the result on `sample_data/labelled_fresh.json`, a fresh set written
+without looking at the rules; run `python -m detector.evaluate sample_data/labelled_fresh.json`).
+The rules were tuned on the set below, so its own score is flattering. Measured on [`sample_data/labelled_messages.json`](sample_data/labelled_messages.json):
 151 synthetic messages (76 scams across 20 types, 75 normal messages including 20 scam
 warnings and 20 tricky look-alikes such as *"parcel stuck at customs"* or *"bitcoin price
 dropped lol"*), some in wording the rules were not written for.
