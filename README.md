@@ -6,8 +6,7 @@
 
 **Live demo:** https://hriday247.pythonanywhere.com
 
-![Bising screenshot](docs/screenshot.png)
-<!-- Screenshot placeholder: add docs/screenshot.png once the UI is ready -->
+![Bising: 300 family messages fade to grey, leaving 5 scams. The PDRM "safe account" scam is open with the reasons it was flagged](docs/screenshot.png)
 
 ## The problem
 
