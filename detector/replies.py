@@ -2,9 +2,16 @@
 
 Reply text comes from detector/reply_templates.json (owned by the extras
 branch): keys are reason types plus "generic", each value {"en", "ms", "zh"}.
-A template may contain "{reasons}" where the joined reason phrases go; if a
-reason-type template exists it is used as that reason's phrase. If the file is
-missing or broken, the built-in defaults below are used.
+
+Two template styles are supported:
+- Full replies (the extras branch's style): each reason type holds a complete
+  reply, and "generic" has no "{reasons}" placeholder. The reply for the
+  strongest reason is used as-is; "generic" covers any type without one.
+- Phrases: "generic" contains "{reasons}" and each reason type is a short
+  phrase; the two strongest phrases are joined into the generic text.
+
+If the file is missing or broken, the built-in defaults below (phrase style)
+are used.
 """
 import json
 from functools import lru_cache
@@ -90,12 +97,11 @@ def build_replies(reasons: list[dict]) -> dict:
     types = types[:MAX_REASONS]
     replies = {}
     for lang in LANGS:
+        generic = templates["generic"].get(lang) or DEFAULTS["generic"][lang]
+        if "{reasons}" not in generic:  # full-reply templates
+            replies[lang] = templates.get(types[0], {}).get(lang) or generic
+            continue
         phrases = [templates.get(t, {}).get(lang) or DEFAULTS.get(t, {}).get(lang, "") for t in types]
         phrases = [p.rstrip("。.!") for p in phrases if p]
-        generic = templates["generic"].get(lang) or DEFAULTS["generic"][lang]
-        reasons_text = _join(phrases, lang)
-        if "{reasons}" in generic:
-            replies[lang] = generic.replace("{reasons}", reasons_text)
-        else:
-            replies[lang] = f"{generic} ({reasons_text})"
+        replies[lang] = generic.replace("{reasons}", _join(phrases, lang))
     return replies

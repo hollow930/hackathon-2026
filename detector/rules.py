@@ -24,7 +24,7 @@ WEIGHTS = {
 }
 EXTRA_URGENCY = 10          # bonus when two or more different urgency phrases appear
 EXTRA_MONEY = 10            # bonus when two or more different money / credential words appear
-INVESTMENT_PROMISE = 15     # bonus for "guaranteed returns" style promises
+INVESTMENT_PROMISE = 25     # bonus for "guaranteed returns" / "no risk" style promises
 CREDENTIAL_ASK = 15         # bonus for asking for OTP / TAC / PIN / passwords
 APK_MIN_SCORE = 80
 
@@ -34,10 +34,11 @@ URGENCY_TERMS = [
     r"urgent(?:ly)?", r"immediately", r"right now", r"act now", r"asap",
     r"within 24 hours", r"within \d+ (?:hours|minutes)", r"last chance", r"final (?:notice|warning|reminder)",
     r"today only", r"expires? today", r"account (?:will be |has been |is )?(?:suspended|frozen|blocked|locked|terminated)",
-    r"legal action", r"arrest warrant", r"don'?t tell anyone",
+    r"legal action", r"arrest warrant", r"don'?t tell anyone", r"keep (?:this|it) (?:a )?secret",
     # Bahasa Melayu
     r"segera", r"sekarang juga", r"dengan segera", r"akaun (?:anda )?(?:telah |akan )?(?:dibekukan|digantung|disekat|ditutup)",
     r"dalam masa 24 jam", r"tindakan undang-undang", r"waran tangkap", r"peluang terakhir", r"notis terakhir",
+    r"jangan beritahu sesiapa", r"rahsiakan", r"不要告诉任何人", r"保密",
     # Chinese
     r"紧急", r"马上", r"立即", r"立刻", r"冻结", r"最后通知", r"24小时内", r"逮捕令",
 ]
@@ -49,9 +50,10 @@ IMPERSONATION_TERMS = [
 ]
 
 MONEY_TERMS = [
-    r"transfer", r"bank[- ]?in", r"pindah(?:kan)? (?:wang|duit)", r"deposit",
+    r"transfer", r"bank[- ]?in", r"pindahkan", r"pindah (?:wang|duit)", r"deposit",
+    r"safe account", r"akaun selamat", r"安全账户",
     r"TAC", r"OTP", r"(?-i:PIN)", r"PIN (?:number|code)", r"nombor PIN", r"password", r"kata laluan",
-    r"guaranteed (?:returns?|profits?)", r"pulangan (?:dijamin|terjamin)", r"untung (?:\d+%|besar|lumayan)",
+    r"guaranteed\b[^.!?\n]{0,25}?\b(?:returns?|profits?)", r"pulangan (?:dijamin|terjamin)", r"untung (?:\d+%|besar|lumayan)",
     r"转账", r"汇款", r"验证码", r"密码", r"保证回报", r"存款",
 ]
 
@@ -80,7 +82,7 @@ CREDENTIAL_RE = _compile_mixed([
     r"验证码", r"密码",
 ])
 INVESTMENT_RE = _compile_mixed([
-    r"guaranteed (?:returns?|profits?)", r"pulangan (?:dijamin|terjamin)", r"untung (?:\d+%|besar|lumayan)",
+    r"guaranteed\b[^.!?\n]{0,25}?\b(?:returns?|profits?)", r"no risk", r"risk[- ]free", r"tanpa risiko", r"零风险", r"pulangan (?:dijamin|terjamin)", r"untung (?:\d+%|besar|lumayan)",
     r"保证回报", r"稳赚",
 ])
 
