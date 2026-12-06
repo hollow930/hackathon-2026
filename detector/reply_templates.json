@@ -1,0 +1,42 @@
+{
+  "link_lookalike": {
+    "en": "Thanks for sharing! The link looks a bit like the real website but isn't quite the same, so it may be a fake page. Let's not open it, and I can help check the official site with you 😊",
+    "ms": "Terima kasih kongsi! Pautan ni nampak macam laman rasmi tapi sebenarnya lain sikit, mungkin laman palsu. Jangan buka dulu ya, nanti saya tolong semak laman yang betul 😊",
+    "zh": "谢谢分享！这个链接看起来像官方网站，但其实有点不一样，可能是假网站。我们先别打开，我帮您查一查正确的网站 😊"
+  },
+  "link_shortener": {
+    "en": "Thanks for forwarding this! This short link hides where it really goes, and scammers often use these, so let's not tap it for now. I'll help check if it's real 🙏",
+    "ms": "Terima kasih forward! Pautan pendek ni sembunyikan laman sebenar, dan scammer selalu guna cara ni, jadi jangan tekan dulu ya. Saya tolong semak dulu 🙏",
+    "zh": "谢谢转发！这种短链接看不到真正的网址，骗子常常用这个，所以我们先别点。我帮您查清楚 🙏"
+  },
+  "link_risky_tld": {
+    "en": "Thanks for sharing! This website address ends in an unusual way that real banks and government offices don't use, so it's safer not to open it. Better to check on the official app 😊",
+    "ms": "Terima kasih kongsi! Alamat laman web ni berakhir dengan cara pelik yang bank dan jabatan kerajaan tak guna, jadi lebih selamat jangan buka. Lebih baik semak dalam app rasmi ya 😊",
+    "zh": "谢谢分享！这个网址的结尾很少见，真正的银行和政府部门不会用，所以最好不要打开。我们去官方App查比较安全 😊"
+  },
+  "apk": {
+    "en": "Thank you for sharing! Files ending in .apk can install hidden apps that steal bank details, even when they look like wedding cards, so please don't open it. If you already tapped it, let me know and I'll help right away ❤️",
+    "ms": "Terima kasih kongsi! Fail yang berakhir .apk boleh pasang aplikasi tersembunyi yang curi maklumat bank, walaupun nampak macam kad jemputan, jadi tolong jangan buka ya. Kalau dah tertekan, beritahu saya, saya tolong segera ❤️",
+    "zh": "谢谢分享！.apk 结尾的文件会偷偷安装应用程序来偷银行资料，就算看起来像喜帖也一样，所以请不要打开。如果已经点了，告诉我，我马上帮您 ❤️"
+  },
+  "urgency": {
+    "en": "This message is rushing us to act fast, which is a common trick scammers use. Let's take our time and check with the bank or office directly first 😊",
+    "ms": "Mesej ni mendesak kita bertindak cepat, itu taktik biasa scammer. Kita tenang dulu dan semak terus dengan bank atau pejabat berkenaan ya 😊",
+    "zh": "这个信息一直催我们赶快行动，这是骗子常用的手法。我们慢慢来，先直接问银行或相关部门 😊"
+  },
+  "impersonation": {
+    "en": "Real police, banks and government offices won't ask for money or bank details through WhatsApp. Let's call their official number ourselves to check, and I'm happy to help 🙏",
+    "ms": "Polis, bank dan jabatan kerajaan yang sebenar tak akan minta duit atau maklumat bank melalui WhatsApp. Kita telefon nombor rasmi mereka sendiri untuk semak ya, saya boleh tolong 🙏",
+    "zh": "真正的警察、银行和政府部门不会通过WhatsApp要钱或银行资料。我们自己打官方电话去确认，我可以帮您 🙏"
+  },
+  "money_request": {
+    "en": "Please don't transfer money or share any TAC, OTP or PIN from this message yet. Let's check the number on Semak Mule together first; if anything was already sent, we can call NSRC at 997 ❤️",
+    "ms": "Tolong jangan pindahkan duit atau kongsi TAC, OTP atau PIN dari mesej ni dulu ya. Kita semak nombor tu di Semak Mule sama-sama; kalau dah terhantar, kita telefon NSRC 997 ❤️",
+    "zh": "请先不要转账，也不要给任何TAC、OTP或密码。我们先一起在 Semak Mule 查这个号码；如果已经转了钱，我们马上打 NSRC 997 ❤️"
+  },
+  "generic": {
+    "en": "Thanks for sharing! This message has a few signs that it might be a scam, so let's not click or reply to it for now. I'll help check it 😊",
+    "ms": "Terima kasih kongsi! Mesej ni ada beberapa tanda macam scam, jadi jangan tekan atau balas dulu ya. Nanti saya tolong semak 😊",
+    "zh": "谢谢分享！这个信息有一些像诈骗的迹象，我们先不要点也不要回复。我帮您查一查 😊"
+  }
+}
