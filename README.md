@@ -1,20 +1,107 @@
-# Hackathon 2026
+# Bising — find the scam in the family group chat
 
-A Python + Flask project built for Hackathon 2026.
+> *Bising* (Malay: "noisy"). Family WhatsApp groups are full of noise: good-morning flowers,
+> food photos, birthday wishes. Somewhere in that noise is the one message that empties
+> Ah Ma's bank account. Bising finds the signal.
 
-## Setup
+**Live demo:** _https://bising.onrender.com — placeholder, link coming soon_
+
+![Bising screenshot](docs/screenshot.png)
+<!-- Screenshot placeholder: add docs/screenshot.png once the UI is ready -->
+
+## The problem
+
+Scammers in Malaysia increasingly target older people through the family group chat:
+fake wedding invitations that are really `.apk` malware, Pos Laju "unpaid fee" links,
+LHDN "tax refund" pages, "guaranteed returns" investment groups, and Macau-scam calls
+pretending to be PDRM. These messages often get *forwarded by a grandparent who trusts
+them*, hidden among hundreds of harmless messages.
+
+Younger relatives want to help, but:
+
+- they can't read every message in a busy group,
+- they don't always know *why* something is a scam, and
+- correcting an elder in front of the whole family is awkward.
+
+## What Bising does
+
+1. **Upload** a WhatsApp chat export (`.txt`, Android or iOS format).
+2. **The noise fades** — harmless messages go grey, risky ones are highlighted
+   as *watch* or *danger*.
+3. **Click a flagged message** to see plain-language reasons, e.g. "This file ends in
+   .apk and can install a hidden app."
+4. **Copy a polite reply** in English, Bahasa Melayu or 中文 — written the way a
+   grandchild would gently warn an elder, without embarrassing anyone.
+5. **Check numbers** — extracted phone numbers and bank accounts link straight to
+   [Semak Mule](https://semakmule.rmp.gov.my) (PDRM's mule-account checker).
+6. **Already clicked or paid?** Bising reminds you to call the **NSRC hotline 997**
+   (24 hours) and your bank immediately.
+
+### What it looks for
+
+- Lookalike, shortened and raw-IP links, punycode, risky domains (`.top`, `.xyz`, `.click` …)
+- `.apk` files or links (always treated as danger)
+- Urgency words in EN / BM / 中文 (*urgent*, *segera*, *akaun dibekukan*, 紧急 …)
+- Impersonation of PDRM, LHDN, Bank Negara, Pos Laju, banks, courts
+- Requests for money, TAC / OTP / PIN, deposits or "guaranteed returns"
+
+## Run it locally
+
+Needs Python 3.10+.
 
 ```bash
+git clone https://github.com/hollow930/hackathon-2026.git
+cd hackathon-2026
 python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # macOS/Linux
-pip install flask python-dotenv
+
+# activate the virtual environment
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS / Linux
+
+pip install -r requirements.txt
+flask --app app run
 ```
 
-Create a `.env` file for secrets (it is git-ignored, never commit it).
+Open http://127.0.0.1:5000 and click **Try the sample chat**, or upload your own export
+(WhatsApp → group → ⋮ → More → Export chat → *Without media*).
 
-## Run
+Sample chats live in [`sample_data/`](sample_data/):
 
-```bash
-flask run
-```
+| File | What it is |
+|------|------------|
+| `family_chat_android.txt` | ~300 messages, Android format, 5 hidden scams |
+| `family_chat_ios.txt` | ~60 messages, iOS format, 2 scams |
+| `clean_chat.txt` | ~75 harmless messages (tests for false alarms) |
+
+## Privacy
+
+- Your chat is processed **in memory only**. It is **never saved to disk, stored in a
+  database or written to logs**.
+- No account, no tracking, no AI service: the chat never leaves the Bising server.
+- All sample data is **synthetic**. Every person, phone number, bank account and link in
+  it is made up.
+
+## Limitations
+
+- Detection is **rule-based** (keywords, link patterns, file types). It can miss new scam
+  wording and can sometimes flag harmless messages. Treat it as a second pair of eyes,
+  not a guarantee.
+- It reads exported text only: it can't see images, voice notes or the contents of links.
+- Rules are tuned for Malaysian scams in English, Bahasa Melayu and Chinese.
+- Upload limit is 2 MB per chat.
+
+## Credits
+
+- **[Flask](https://flask.palletsprojects.com/)**: web framework (BSD-3-Clause)
+- **[Jinja](https://jinja.palletsprojects.com/)** and **[Werkzeug](https://werkzeug.palletsprojects.com/)**: templating and HTTP, installed with Flask
+- **[gunicorn](https://gunicorn.org/)**: production web server (MIT)
+- **[pytest](https://pytest.org/)**: testing (MIT)
+- **[Render](https://render.com/)**: hosting
+- **[Semak Mule](https://semakmule.rmp.gov.my)** (PDRM) and the **NSRC 997** hotline: the
+  official help Bising points people to
+- **[Claude Code](https://claude.com/claude-code)** by Anthropic: AI coding assistant
+  used to help write code, sample data, reply templates and documentation
+- **Synthetic data:** all chats, names, phone numbers (012-000 xxxx style), bank accounts
+  and links in `sample_data/` are fictional and created for testing.
+
+Built for Hackathon 2026 — theme: *Signal in the noise*.
