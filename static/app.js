@@ -118,6 +118,21 @@
     return REASON_INFO[type] || { label: "Looks suspicious", icon: "⚠️" };
   }
 
+  /** rescue_steps → { en: [str], ms: [str], zh: [str] }, dropping anything that isn't a non-empty string. */
+  function normaliseSteps(rs) {
+    const out = {};
+    LANGS.forEach(({ key }) => {
+      const list = rs && Array.isArray(rs[key]) ? rs[key] : [];
+      out[key] = list.filter((s) => typeof s === "string" && s.trim());
+    });
+    return out;
+  }
+
+  /** Steps for a language, falling back to English if that language has none. */
+  function rescueFor(m, key) {
+    return m.rescue[key].length ? m.rescue[key] : m.rescue.en;
+  }
+
   /** Make the response safe to render even if a field is missing. */
   function normalise(data) {
     const list = Array.isArray(data && data.messages) ? data.messages : [];
@@ -148,6 +163,7 @@
           links: Array.isArray(ex.links) ? ex.links : [],
         },
         replies: { en: rep.en || "", ms: rep.ms || "", zh: rep.zh || "" },
+        rescue: normaliseSteps(m.rescue_steps),
       };
     });
     const flagged = msgs.filter((m) => m.level !== "safe").length;
@@ -454,10 +470,11 @@
 
       <div class="help-box">
         <h3>Already clicked or paid?</h3>
+        <ol class="rescue-steps" id="rescue-steps" hidden></ol>
         <p>Call <a href="tel:997">NSRC 997</a> immediately (24 hours) and contact your bank.</p>
       </div>`;
 
-    if (hasReplies) setLang(firstLang);
+    setLang(firstLang);
 
     detailEmpty.hidden = true;
     detailBody.hidden = false;
@@ -477,9 +494,18 @@
     if (!m) return;
     detailBody.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.lang === key)));
     const box = detailBody.querySelector("#reply-box");
-    box.textContent = m.replies[key] || "";
-    box.lang = key === "zh" ? "zh" : key === "ms" ? "ms" : "en";
-    box.dataset.lang = key;
+    if (box) {
+      box.textContent = m.replies[key] || "";
+      box.lang = key;
+      box.dataset.lang = key;
+    }
+
+    // Rescue steps follow the reply language; with none, the generic NSRC line stays on its own.
+    const list = detailBody.querySelector("#rescue-steps");
+    const steps = rescueFor(m, key);
+    list.innerHTML = steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+    list.lang = m.rescue[key].length ? key : "en";
+    list.hidden = steps.length === 0;
   }
 
   function closeDetail() {

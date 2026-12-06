@@ -415,6 +415,9 @@ button { font: inherit; }
 }
 .help-box h3 { margin: 0 0 4px; font-size: 1rem; color: var(--danger-ink); letter-spacing: 0; text-transform: none; }
 .help-box p { margin: 0; font-size: .95rem; }
+.rescue-steps { margin: 8px 0 10px; padding-left: 1.4em; font-size: .95rem; }
+.rescue-steps li { margin: 4px 0; padding-left: 2px; }
+.rescue-steps li::marker { font-weight: 800; color: var(--danger-ink); }
 .help-box a { color: var(--danger-ink); font-weight: 800; }
 
 /* ---------- Footer ---------- */
