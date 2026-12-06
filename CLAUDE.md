@@ -1,9 +1,10 @@
 # CLAUDE.md — Bising
 
 ## What we're building
-**Bising** — find the scam in the family group chat.
+**Bising** — spot the scam in any group chat.
 Theme: "Signal in the noise" — build a tool that helps someone spot, understand or respond to a security risk.
-Users: young adults protecting older relatives in family WhatsApp groups (Malaysia).
+Users: anyone in a WhatsApp group (family, friends, neighbours, work) in Malaysia; our main story is
+young adults protecting older relatives in the family group.
 Flow: upload a WhatsApp chat export → most messages fade out as noise → risky ones are highlighted →
 click one to see plain-English reasons → copy a polite reply (EN / BM / 中文) → check numbers on Semak Mule.
 
