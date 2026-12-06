@@ -11,8 +11,10 @@ def client():
     return app_module.app.test_client()
 
 
-def test_index(client):
-    assert client.get("/").status_code == 200
+def test_index_serves_frontend(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert b"/static/app.js" in r.data
 
 
 def test_analyse_upload(client):
