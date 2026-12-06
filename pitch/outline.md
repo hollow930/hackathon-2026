@@ -10,9 +10,9 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 
 ## 1. Hook (0:00 – 0:30)
 
-*(Slide: a phone screen with a WhatsApp bubble from "Ah Ma": `Jemputan_Kahwin.apk`)*
+*(Slide: a phone screen with a WhatsApp bubble from "Grandma": `Wedding_Invitation.apk`)*
 
-> "This is my Ah Ma. Last month she forwarded this to our family group: a wedding
+> "This is my grandma. Last month she forwarded this to our family group: a wedding
 > invitation. She thought it was my cousin's. It isn't a card. It's an app that, once
 > installed, can read her bank SMS codes and empty her account.
 >
@@ -32,7 +32,7 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 > The scam message doesn't arrive alone. It arrives in a family group with 300 other
 > messages: good-morning flowers, nasi lemak photos, birthday wishes. The younger people
 > who *could* spot it don't read every message, don't always know *why* it's dangerous,
-> and don't want to embarrass Ah Ma in front of everyone."
+> and don't want to embarrass Grandma in front of everyone."
 
 > "So we built **Bising**: it finds the scam in the family group chat."
 
@@ -40,14 +40,14 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 
 | Time | Do | Say |
 |------|----|-----|
-| 1:00 | Show the home page, click **Try a sample family chat** | "Export the family chat from WhatsApp, *without media*, and drop it in. Here's one: a month of a real-looking family group, 300+ messages in English, BM, Manglish and Chinese." |
+| 1:00 | Show the home page, click **Try a sample family chat** | "Export the family chat from WhatsApp, *without media*, and drop it in. Here's one: a month of a real-looking family group, 300+ messages of good-mornings, food photos and birthday plans." |
 | 1:10 | Results load: noise fades. Point at the **colour key** under the counter | "Watch the noise fade. What's left is the signal, and each one gets a scam probability: yellow means be careful, orange is likely a scam, red is almost certain." |
-| 1:25 | Click the red `Jemputan_Kahwin.apk` message | "Here's Ah Ma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
-| 1:40 | Switch reply to **BM**, click **🔊 Read aloud** (let it play ~5 s), then **Copy** | "Now the hard part: telling Ah Ma without making her feel bad. Bising writes a gentle reply in her language, and can read it aloud for relatives who struggle with small text." |
+| 1:25 | Click the red `Wedding_Invitation.apk` message | "Here's Grandma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
+| 1:40 | Reply opens in **EN**; switch to **BM**, click **🔊 Read aloud** (let it play ~5 s), then **Copy** | "Now the hard part: telling Grandma without making her feel bad. Bising writes a gentle reply in English, Malay or Chinese, whichever she reads best, and can read it aloud for relatives who struggle with small text." |
 | 1:55 | Scroll to **Already clicked or paid?** | "And if she already tapped it? Step-by-step rescue: airplane mode, don't open banking apps, call the bank on the number on the back of your card, then NSRC 997." |
 | 2:10 | Click the red PDRM message → **Semak Mule** | "This one pretends to be PDRM and gives a 'safe account'. Bising pulls out the account number and one click checks it on PDRM's Semak Mule." |
 | 2:25 | Still on the sample results, click **🎯 Test yourself: spot the scam**, answer 2 of the 10 questions (~20 s) | "And to teach the family, a quick quiz: scam or safe? Each answer explains the warning sign." |
-| 2:40 | **Check another chat** → in **Or paste one suspicious message**, paste *"Hi Ma, this is Ben new number. My old phone spoil already. Save this number ya"* → **Check message** | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
+| 2:40 | **Check another chat** → in **Or paste one suspicious message**, paste *"Hi Ma, this is Ben new number. My old phone broke already. Save this number ya"* → **Check message** | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
 
 > Demo tip: if the read-aloud voice is slow to start, skip it and say the line. Have the
 > paste message ready in your clipboard before you go on stage.
@@ -82,14 +82,14 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 
 | # | Time | Shot | Audio / caption |
 |---|------|------|-----------------|
-| 1 | 0:00–0:10 | Close-up phone: family group, Ah Ma sends `Jemputan_Kahwin.apk` | VO: "Ah Ma just forwarded a wedding invitation." |
+| 1 | 0:00–0:10 | Close-up phone: family group, Grandma sends `Wedding_Invitation.apk` | VO: "Grandma just forwarded a wedding invitation." |
 | 2 | 0:10–0:25 | Fast scroll through hundreds of messages (flowers, food, emojis) | VO: "It's hidden in 300 messages of family noise." |
 | 3 | 0:25–0:40 | Title card: **Bising — find the scam in the family group chat** | Music up |
 | 4 | 0:40–0:55 | Screen capture: WhatsApp → Export chat → Without media | Caption: "Step 1: export the chat" |
 | 5 | 0:55–1:10 | Upload to Bising, loading state | Caption: "Step 2: upload" |
 | 6 | 1:10–1:22 | Noise fades; yellow, orange and red messages remain. Zoom on the colour key | VO: "The noise fades. The signal stays, coloured by how likely it's a scam." |
 | 7 | 1:22–1:35 | Click red APK message → reasons panel | Highlight the plain-language reason |
-| 8 | 1:35–1:50 | Toggle EN → BM → 中文 reply, play **read aloud**, click Copy | VO: "A kind reply, in her language, even read aloud." |
+| 8 | 1:35–1:50 | Toggle EN → BM → 中文 reply, play **🔊 Read aloud** in BM, click Copy | VO: "A kind reply, in her language, even read aloud." |
 | 9 | 1:50–2:02 | Scroll to **Already clicked or paid?** rescue steps | Caption: "Already tapped it? Here's what to do" |
 | 10 | 2:02–2:14 | Click PDRM message → extracted account → Semak Mule opens | Caption: "Check numbers on Semak Mule" |
 | 11 | 2:14–2:26 | **🎯 Test yourself: spot the scam** quiz: answer 2 of the 10 questions | VO: "Teach the whole family the warning signs." |

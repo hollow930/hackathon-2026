@@ -2,7 +2,7 @@
 
 > *Bising* (Malay: "noisy"). Family WhatsApp groups are full of noise: good-morning flowers,
 > food photos, birthday wishes. Somewhere in that noise is the one message that empties
-> Ah Ma's bank account. Bising finds the signal.
+> Grandma's bank account. Bising finds the signal.
 
 **Live demo:** https://hriday247.pythonanywhere.com
 
