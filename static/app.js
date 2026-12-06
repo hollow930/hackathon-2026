@@ -59,6 +59,7 @@
   const countFlaggedLabel = $("count-flagged-label");
   const onlyFlagged = $("only-flagged");
   const resetBtn = $("reset-btn");
+  const backBtn = $("back-btn");
   const detail = $("detail");
   const detailEmpty = $("detail-empty");
   const detailBody = $("detail-body");
@@ -194,6 +195,11 @@
 
   function show(view) {
     [uploadView, loadingView, resultsView].forEach((v) => { v.hidden = v !== view; });
+    // Give the results their own history entry, so the browser or phone Back button
+    // returns to the start screen instead of leaving the site.
+    if (view === resultsView && !(history.state && history.state.bising === "results")) {
+      history.pushState({ bising: "results" }, "");
+    }
   }
 
   function showError(msg) {
@@ -905,12 +911,25 @@
     if (onlyFlagged.checked) timeline.parentElement.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  resetBtn.addEventListener("click", () => {
+  function goHome() {
     renderToken++; // cancel any pending auto-open from the last results
+    if (quizDialog.open) closeQuiz();
     closeDetail();
     fileInput.value = "";
     errorEl.hidden = true;
     show(uploadView);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /** "Back" and "Check another chat": step back through history when we added an entry. */
+  function goBack() {
+    if (history.state && history.state.bising === "results") history.back(); // -> popstate -> goHome
+    else goHome();
+  }
+
+  resetBtn.addEventListener("click", goBack);
+  backBtn.addEventListener("click", goBack);
+  window.addEventListener("popstate", () => {
+    if (uploadView.hidden) goHome();
   });
 })();
