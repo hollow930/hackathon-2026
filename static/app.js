@@ -78,9 +78,11 @@
   const quizDialog = $("quiz");
   const quizBody = $("quiz-body");
   const quizClose = $("quiz-close");
+  const summaryMobile = $("summary-mobile");
 
   let messages = [];
   let activeIndex = null;
+  let currentLang = "en"; // reply / warning-picture language
   let posByIndex = new Map(); // message "index" (from the API) -> position in `messages`
 
   /** Positions of the messages linked to m that exist in the current results (never m itself). */
@@ -435,6 +437,316 @@
   }
 
   // ---------- Rendering ----------
+  // ---------- Summary of the scams found ----------
+  /** The most likely message in a group of linked messages. */
+  function groupTop(g) {
+    return g.reduce((a, p) => (messages[p].probability > messages[a].probability ? p : a), g[0]);
+  }
+
+  /** The reason that best describes a message (the model and "linked" reasons only if nothing else). */
+  function mainReason(m) {
+    const r = m.reasons.find((x) => x.type !== "linked_messages" && x.type !== "sounds_like_scam") || m.reasons[0];
+    return reasonInfo(r ? r.type : "");
+  }
+
+  function summaryHtml(groups, total) {
+    const n = groups.length;
+    const flaggedMsgs = groups.reduce((s, g) => s + g.length, 0);
+    const rest = Math.max(0, total - flaggedMsgs);
+    const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+    if (n === 0) {
+      return `
+        <div class="sum-icon" aria-hidden="true">🎉</div>
+        <h2 class="sum-title">No scams found in ${plural(total, "message", "messages")}</h2>
+        <p class="sum-sub">Bising can still miss things. If a message asks for money or codes,
+          call the person on a number you already know before you do anything.</p>`;
+    }
+    const items = groups.map((g) => {
+      const top = groupTop(g);
+      const m = messages[top];
+      const info = mainReason(m);
+      return `<li><button class="sum-item ${m.color}" type="button" data-pos="${top}">
+          <span class="sum-dot" aria-hidden="true"></span>
+          <span class="sum-main">
+            <span class="sum-head"><strong>${escapeHtml(m.sender)}</strong><span class="sum-prob">${m.probability}%</span></span>
+            <span class="sum-why"><span aria-hidden="true">${info.icon}</span> ${escapeHtml(info.label)}${g.length > 1 ? ` · <span aria-hidden="true">🧩</span> ${g.length} messages` : ""}</span>
+            <span class="sum-text">${escapeHtml(preview(m.text, 70))}</span>
+          </span>
+        </button></li>`;
+    }).join("");
+    return `
+      <h2 class="sum-title"><span class="sum-num">${n}</span> ${n === 1 ? "possible scam" : "possible scams"} in ${plural(total, "message", "messages")}</h2>
+      <p class="sum-sub">The other ${plural(rest, "message is", "messages are")} everyday chat, so we faded ${rest === 1 ? "it" : "them"} out as noise.</p>
+      <ol class="sum-list">${items}</ol>
+      <p class="sum-hint">Tap one to see why it was flagged and what to reply.</p>`;
+  }
+
+  function renderSummary(groups, total, fromPaste) {
+    detailEmpty.innerHTML = summaryHtml(groups, total);
+    detailEmpty.classList.add("has-summary");
+    // Phones: a folded list above the chat (the side panel is a bottom sheet there).
+    if (fromPaste || !groups.length) {
+      summaryMobile.hidden = true;
+      summaryMobile.innerHTML = "";
+      return;
+    }
+    const n = groups.length;
+    summaryMobile.innerHTML = `
+      <details>
+        <summary><strong>${n} ${n === 1 ? "possible scam" : "possible scams"}</strong> found. Show list</summary>
+        <ol class="sum-list">${detailEmpty.querySelector(".sum-list").innerHTML}</ol>
+      </details>`;
+    summaryMobile.hidden = false;
+  }
+
+  /** Back from a message's details to the summary (desktop). */
+  function showSummary() {
+    closeDetail();
+    activeIndex = null;
+    detail.classList.remove(...TONE_CLASSES);
+    detailBody.hidden = true;
+    detailEmpty.hidden = false;
+    detail.scrollTop = 0;
+  }
+
+  function onSummaryClick(e) {
+    const item = e.target.closest(".sum-item");
+    if (!item) return;
+    const pos = Number(item.dataset.pos);
+    openDetail(pos);
+    if (!mobileQuery.matches) scrollToMessage(pos); // on phones the sheet stays on top
+  }
+
+  // ---------- Warning picture to post back into the group ----------
+  const CARD_TEXT = {
+    en: {
+      sure: "This is a scam", maybe: "This looks like a scam", why: "Why",
+      advice: "Don't click, don't pay, don't share any codes.",
+      paid: "Already paid? Call NSRC 997 now.",
+      check: "Check numbers at semakmule.rmp.gov.my", by: "Checked with Bising", link: "[link removed]",
+    },
+    ms: {
+      sure: "Ini scam", maybe: "Ini nampak macam scam", why: "Sebab",
+      advice: "Jangan klik, jangan bayar, jangan kongsi sebarang kod.",
+      paid: "Sudah bayar? Hubungi NSRC 997 segera.",
+      check: "Semak nombor di semakmule.rmp.gov.my", by: "Disemak dengan Bising", link: "[pautan dibuang]",
+    },
+    zh: {
+      sure: "这是诈骗", maybe: "这看起来像诈骗", why: "原因",
+      advice: "不要点击，不要付款，不要分享任何验证码。",
+      paid: "已经付款？立即拨打 NSRC 997。",
+      check: "在 semakmule.rmp.gov.my 查核号码", by: "由 Bising 检查", link: "[链接已删除]",
+    },
+  };
+  const CARD_REASONS = {
+    link_lookalike:   { en: "Fake-looking link", ms: "Pautan palsu", zh: "仿冒链接" },
+    link_shortener:   { en: "Hidden (shortened) link", ms: "Pautan tersembunyi (dipendekkan)", zh: "隐藏的短链接" },
+    link_risky_tld:   { en: "Risky web address", ms: "Alamat web berisiko", zh: "可疑网址" },
+    link_unknown:     { en: "Link to an unknown website", ms: "Pautan ke laman web tidak dikenali", zh: "陌生网站链接" },
+    apk:              { en: "Asks you to install an app file (.apk)", ms: "Minta pasang fail aplikasi (.apk)", zh: "要求安装应用文件 (.apk)" },
+    urgency:          { en: "Pressures you to act fast", ms: "Desak anda bertindak segera", zh: "催促你马上行动" },
+    impersonation:    { en: "Pretends to be someone they're not", ms: "Menyamar sebagai orang lain", zh: "冒充他人身份" },
+    money_request:    { en: "Asks for money or codes", ms: "Minta wang atau kod", zh: "索取钱财或验证码" },
+    investment:       { en: "Promises guaranteed profits", ms: "Janji untung terjamin", zh: "承诺保证获利" },
+    prize_offer:      { en: "Too-good-to-be-true offer", ms: "Tawaran yang terlalu bagus", zh: "好得令人难以置信的优惠" },
+    job_offer:        { en: "Easy-money job offer", ms: "Tawaran kerja duit mudah", zh: "轻松赚钱的工作" },
+    account_alert:    { en: "Fake account or delivery alert", ms: "Amaran akaun atau penghantaran palsu", zh: "虚假账户或快递通知" },
+    threat:           { en: "Threats or blackmail", ms: "Ugutan atau peras ugut", zh: "威胁或勒索" },
+    linked_messages:  { en: "Part of a scam spread over several messages", ms: "Sebahagian scam dalam beberapa mesej", zh: "分多条信息进行的诈骗" },
+    sounds_like_scam: { en: "Reads like a typical scam", ms: "Bunyinya seperti scam biasa", zh: "读起来像典型的诈骗" },
+  };
+  const CARD_FONT = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
+  let cardUrl = null;
+  let cardBlob = null;
+
+  /** Split text into lines that fit `maxWidth` (words for Latin text, characters for Chinese). */
+  function wrapText(ctx, text, maxWidth) {
+    const tokens = String(text).match(/[⺀-鿿豈-﫿＀-￯]|[^\s⺀-鿿豈-﫿＀-￯]+|\s+/g) || [];
+    const lines = [];
+    let line = "";
+    tokens.forEach((tok) => {
+      const next = line + tok;
+      if (ctx.measureText(next).width <= maxWidth || !line.trim()) { line = next; return; }
+      lines.push(line.trimEnd());
+      line = /^\s+$/.test(tok) ? "" : tok;
+    });
+    if (line.trim()) lines.push(line.trimEnd());
+    return lines;
+  }
+
+  /** The scam text for the picture, with links taken out so nobody types them in. */
+  function cardQuote(m, lang) {
+    let text = String(m.text).replace(/\s+/g, " ").trim();
+    [...m.extracted.links].sort((a, b) => b.length - a.length).forEach((l) => {
+      text = text.split(l).join(CARD_TEXT[lang].link);
+    });
+    return preview(text, 160);
+  }
+
+  function cardReasons(m, lang) {
+    const types = [...new Set(m.reasons.map((r) => r.type))];
+    // The rules' reasons first, then "spread over several messages", then the model's.
+    const rank = (x) => (x === "sounds_like_scam" ? 2 : x === "linked_messages" ? 1 : 0);
+    const pick = types.sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+    return pick.map((x) => (CARD_REASONS[x] || CARD_REASONS.sounds_like_scam)[lang]);
+  }
+
+  /** Draw the warning picture for message m in language lang; resolves to a PNG blob. */
+  function drawCard(m, lang) {
+    const T = CARD_TEXT[lang];
+    const W = 1080, PAD = 72, INNER = W - PAD * 2;
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    const font = (weight, size) => `${weight} ${size}px ${CARD_FONT}`;
+    const tone = { red: "#d92d20", orange: "#ea6a0a", yellow: "#c99700" }[m.color] || "#d92d20";
+    const sure = m.color === "red" || m.color === "orange";
+
+    // Measure first so the picture is exactly as tall as it needs to be.
+    ctx.font = font(500, 40);
+    const quoteLines = wrapText(ctx, `“${cardQuote(m, lang)}”`, INNER - 64);
+    ctx.font = font(600, 40);
+    const reasons = cardReasons(m, lang);
+    const reasonLines = reasons.map((r) => wrapText(ctx, r, INNER - 56));
+    ctx.font = font(700, 40);
+    const adviceLines = wrapText(ctx, T.advice, INNER);
+    const HEAD = 230;
+    const quoteH = quoteLines.length * 56 + 64;
+    const reasonsH = 70 + reasonLines.reduce((s, l) => s + l.length * 54 + 14, 0);
+    const adviceH = adviceLines.length * 54 + 120;
+    ctx.font = font(500, 30);
+    const checkW = ctx.measureText(T.check).width;
+    ctx.font = font(800, 30);
+    const footTwoLines = checkW + ctx.measureText(T.by).width + 40 > INNER;
+    const H = HEAD + 56 + quoteH + 48 + reasonsH + 24 + adviceH + 110 + (footTwoLines ? 44 : 0);
+    canvas.width = W;
+    canvas.height = H;
+
+    // Background and red banner
+    ctx.fillStyle = "#f6f4ef";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = tone;
+    ctx.fillRect(0, 0, W, HEAD);
+    // Warning triangle (drawn, so it looks the same on every phone)
+    const tx = PAD, ty = 58, ts = 116;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.moveTo(tx + ts / 2, ty);
+    ctx.lineTo(tx + ts, ty + ts * 0.9);
+    ctx.lineTo(tx, ty + ts * 0.9);
+    ctx.closePath();
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+    ctx.fill();
+    ctx.fillStyle = tone;
+    ctx.font = font(800, 64);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("!", tx + ts / 2, ty + ts * 0.82);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#fff";
+    let size = 76;
+    ctx.font = font(800, size);
+    const title = sure ? T.sure : T.maybe;
+    while (ctx.measureText(title).width > INNER - ts - 36 && size > 44) { size -= 4; ctx.font = font(800, size); }
+    ctx.textBaseline = "middle";
+    ctx.fillText(title, tx + ts + 36, ty + ts * 0.52);
+
+    // The message, in a white bubble
+    let y = HEAD + 56;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(PAD, y, INNER, quoteH, 28); else ctx.rect(PAD, y, INNER, quoteH);
+    ctx.fill();
+    ctx.fillStyle = tone;
+    ctx.fillRect(PAD, y + 24, 8, quoteH - 48);
+    ctx.fillStyle = "#4a5468";
+    ctx.font = font(500, 40);
+    ctx.textBaseline = "top";
+    quoteLines.forEach((l, i) => ctx.fillText(l, PAD + 40, y + 32 + i * 56));
+    y += quoteH + 48;
+
+    // Why
+    ctx.fillStyle = "#1d2433";
+    ctx.font = font(800, 44);
+    ctx.fillText(`${T.why}:`, PAD, y);
+    y += 70;
+    ctx.font = font(600, 40);
+    reasonLines.forEach((lines) => {
+      ctx.fillStyle = tone;
+      ctx.beginPath();
+      ctx.arc(PAD + 14, y + 24, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1d2433";
+      lines.forEach((l, i) => ctx.fillText(l, PAD + 56, y + i * 54));
+      y += lines.length * 54 + 14;
+    });
+    y += 24;
+
+    // What to do
+    ctx.fillStyle = "#e3f2ef";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(PAD, y, INNER, adviceH, 28); else ctx.rect(PAD, y, INNER, adviceH);
+    ctx.fill();
+    ctx.fillStyle = "#0a4d46";
+    ctx.font = font(700, 40);
+    adviceLines.forEach((l, i) => ctx.fillText(l, PAD + 36, y + 30 + i * 54));
+    ctx.font = font(600, 34);
+    ctx.fillText(T.paid, PAD + 36, y + 40 + adviceLines.length * 54);
+    y += adviceH + 40;
+
+    // Footer
+    ctx.fillStyle = "#8a93a5";
+    ctx.font = font(500, 30);
+    ctx.fillText(T.check, PAD, y);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#0f6e64";
+    ctx.font = font(800, 30);
+    ctx.fillText(T.by, W - PAD, footTwoLines ? y + 44 : y);
+    ctx.textAlign = "left";
+
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
+  async function makeCard() {
+    const m = messages[activeIndex];
+    if (!m) return;
+    const out = detailBody.querySelector("#card-out");
+    const btn = detailBody.querySelector("#make-card");
+    if (!out) return;
+    const lang = currentLang;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const blob = await drawCard(m, lang);
+    if (!blob || messages[activeIndex] !== m) return;
+    if (cardUrl) URL.revokeObjectURL(cardUrl);
+    cardBlob = blob;
+    cardUrl = URL.createObjectURL(blob);
+    const img = out.querySelector("#card-img");
+    img.src = cardUrl;
+    img.alt = `Warning picture: ${CARD_TEXT[lang][m.color === "yellow" ? "maybe" : "sure"]}`;
+    const dl = out.querySelector("#card-dl");
+    dl.href = cardUrl;
+    dl.download = `bising-scam-warning-${lang}.png`;
+    const share = out.querySelector("#card-share");
+    const file = new File([blob], `bising-scam-warning-${lang}.png`, { type: "image/png" });
+    share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+    out.hidden = false;
+    out.dataset.lang = lang;
+    if (btn) btn.textContent = "🔄 Make it again";
+  }
+
+  async function shareCard() {
+    if (!cardBlob) return;
+    const lang = detailBody.querySelector("#card-out").dataset.lang || "en";
+    const file = new File([cardBlob], `bising-scam-warning-${lang}.png`, { type: "image/png" });
+    try {
+      await navigator.share({ files: [file] });
+    } catch (err) {
+      /* the person closed the share sheet */
+    }
+  }
+
   let renderToken = 0;
 
   function render(result, opts = {}) {
@@ -522,6 +834,7 @@
     if (attention === 0) label = "need attention. Looks clean 🎉";
     else if (flaggedMsgs > attention) label += ` (${flaggedMsgs} messages)`;
     countFlaggedLabel.textContent = label;
+    renderSummary(groups, messages.length, !!opts.fromPaste);
     countFlagged.closest(".counter").classList.toggle("all-clear", attention === 0);
     quizBtn.hidden = flaggedMsgs === 0;
     const legend = $("risk-legend");
@@ -618,6 +931,7 @@
 
     detailBody.innerHTML = `
       <button class="sheet-close" type="button" aria-label="Close details">×</button>
+      ${messages.length > 1 ? `<button class="to-summary" type="button"><span aria-hidden="true">&larr;</span> All scams found</button>` : ""}
 
       <div class="d-top">
         <div class="score-ring ${m.color}" style="--p:${m.probability}" role="img" aria-label="${m.probability} percent likely to be a scam">
@@ -697,6 +1011,19 @@
         <p class="speak-note" id="speak-note" aria-live="polite"></p>
       </section>` : ""}
 
+      <section class="d-section">
+        <h3><span aria-hidden="true">🖼️</span> Warn the group</h3>
+        <p class="links-note">Turn this into a picture you can post back into the chat${hasReplies ? ", in the language picked above" : ""}. Links are taken out of the picture.</p>
+        <button class="btn btn-outline btn-small" id="make-card" type="button">Make a warning picture</button>
+        <div class="card-out" id="card-out" hidden>
+          <img id="card-img" class="card-img" alt="">
+          <div class="reply-actions">
+            <a class="btn btn-primary btn-small" id="card-dl" href="#" download>Save picture</a>
+            <button class="btn btn-outline btn-small" id="card-share" type="button" hidden>Share…</button>
+          </div>
+        </div>
+      </section>
+
       <div class="help-box">
         <h3>Already clicked or paid?</h3>
         <ol class="rescue-steps" id="rescue-steps" hidden></ol>
@@ -721,6 +1048,9 @@
   function setLang(key) {
     const m = messages[activeIndex];
     if (!m) return;
+    currentLang = key;
+    const cardOut = detailBody.querySelector("#card-out");
+    if (cardOut && !cardOut.hidden && cardOut.dataset.lang !== key) makeCard();
     detailBody.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.lang === key)));
     const box = detailBody.querySelector("#reply-box");
     if (box) {
@@ -974,6 +1304,10 @@
       return;
     }
 
+    if (e.target.closest(".to-summary")) { showSummary(); return; }
+    if (e.target.closest("#make-card")) { makeCard(); return; }
+    if (e.target.closest("#card-share")) { shareCard(); return; }
+
     const linkedBtn = e.target.closest(".linked-msg");
     if (linkedBtn) {
       const pos = Number(linkedBtn.dataset.pos);
@@ -1015,6 +1349,8 @@
   });
 
   backdrop.addEventListener("click", closeDetail);
+  detailEmpty.addEventListener("click", onSummaryClick);
+  summaryMobile.addEventListener("click", onSummaryClick);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !quizDialog.open && detail.classList.contains("open")) closeDetail();
   });

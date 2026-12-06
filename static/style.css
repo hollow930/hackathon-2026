@@ -623,3 +623,65 @@ body:has(dialog.quiz[open]) { overflow: hidden; }
     animation-duration: .01ms !important;
   }
 }
+
+/* ---------- Polish: sample note ---------- */
+.sample-note { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+
+/* ---------- Polish: summary of the scams found ---------- */
+.detail-empty.has-summary { padding: 24px 22px 22px; text-align: left; }
+.sum-icon { font-size: 2rem; text-align: center; }
+.sum-title { margin: 0 0 6px; font-size: 1.3rem; line-height: 1.25; color: var(--ink); letter-spacing: -.01em; }
+.has-summary .sum-icon + .sum-title { text-align: center; }
+.sum-num { color: var(--danger); }
+.sum-sub { margin: 0 0 16px; color: var(--ink-soft); font-size: .95rem; }
+.sum-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sum-item {
+  width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left;
+  font: inherit; color: var(--ink); cursor: pointer;
+  background: var(--bg); border: 1.5px solid transparent; border-radius: var(--radius-sm);
+  padding: 10px 12px; transition: border-color .15s, background .15s;
+}
+.sum-item:hover, .sum-item:focus-visible { border-color: var(--line); background: #fff; }
+.sum-item:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.sum-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; background: var(--muted); }
+.sum-item.red .sum-dot { background: var(--red); }
+.sum-item.orange .sum-dot { background: var(--orange); }
+.sum-item.yellow .sum-dot { background: var(--yellow); }
+.sum-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sum-head { display: flex; gap: 8px; align-items: baseline; font-size: .95rem; }
+.sum-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sum-prob { flex: none; font-weight: 700; font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.sum-item.red .sum-prob { color: var(--red-ink); }
+.sum-item.orange .sum-prob { color: var(--orange-ink); }
+.sum-item.yellow .sum-prob { color: var(--yellow-ink); }
+.sum-why { font-size: .88rem; font-weight: 600; color: var(--ink-soft); }
+.sum-text { font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
+.sum-hint { margin: 14px 0 0; color: var(--muted); font-size: .88rem; text-align: center; }
+
+.to-summary {
+  display: inline-flex; align-items: center; gap: 6px; margin: -6px 0 12px;
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+  font: inherit; font-size: .9rem; font-weight: 600; color: var(--brand-ink);
+}
+.to-summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.summary-mobile { display: none; }
+
+/* ---------- Polish: warning picture ---------- */
+.card-out { margin-top: 12px; }
+.card-img {
+  display: block; width: 100%; height: auto; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 10px;
+}
+
+@media (max-width: 860px) {
+  .to-summary { display: none; }
+  .summary-mobile:not([hidden]) {
+    display: block; margin: 0 0 12px; background: var(--surface);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px;
+  }
+  .summary-mobile summary { cursor: pointer; color: var(--ink); }
+  .summary-mobile summary strong { color: var(--danger-ink); }
+  .summary-mobile .sum-list { margin-top: 12px; }
+}
+a.btn { text-decoration: none; }

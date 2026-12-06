@@ -476,7 +476,7 @@ def extract(text: str) -> dict:
 EXPLANATIONS = {
     "apk": "This asks you to install an app file from outside the Play Store, which scammers use to take over phones and bank accounts.",
     "urgency": "It tries to rush you into acting quickly, a common pressure trick used by scammers.",
-    "family": "It claims to be a family member on a new number, a common trick before asking for money; call their old number to check.",
+    "family": "It claims to be a family member on a new number or someone else's phone, a common trick before asking for money. Call the number you already know to check.",
     "romance": "It tells a sad or exciting story from a stranger far away, then asks for fees; this is how romance and \"overseas friend\" scams work.",
     "sounds_like_scam": "The way it is written reads like scam messages we have seen before, even though it doesn't use the usual scam words. Check with the person another way before doing anything.",
     "official": "It mentions \"{e}\"; scammers often pretend to be official bodies, banks or couriers to seem trustworthy.",

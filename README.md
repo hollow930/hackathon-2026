@@ -32,11 +32,16 @@ Younger relatives want to help, but:
    - 🟡 **Yellow:** be careful, something looks off
    - 🟠 **Orange:** likely a scam
    - 🔴 **Red:** almost certainly a scam
-3. **Click a flagged message** to see plain-language reasons, e.g. "This file ends in
-   .apk and can install a hidden app."
+   A summary panel lists the scams found ("10 possible scams in 322 messages") and the
+   chat opens at the first one.
+3. **Click a flagged message** (or one in the summary) to see plain-language reasons,
+   e.g. "This file ends in .apk and can install a hidden app."
 4. **Copy a polite reply** in English, Bahasa Melayu or 中文, written the way a
    grandchild would gently warn an elder without embarrassing anyone. Tap
    **🔊 Read aloud** to hear it, for relatives who find small text hard to read.
+   **🖼️ Warn the group:** one click turns a flagged scam into a picture ("⚠️ This is a scam",
+   why, and what to do) in EN / BM / 中文, ready to post back into the chat. Links are taken
+   out of the picture so nobody types them in.
 5. **Check numbers.** Extracted phone numbers and bank accounts link straight to
    [Semak Mule](https://semakmule.rmp.gov.my) (PDRM's mule-account checker).
 6. **Already clicked or paid?** Each scam type has its own **rescue steps** in all
