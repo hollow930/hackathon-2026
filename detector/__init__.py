@@ -16,27 +16,33 @@ def level_for(score: int) -> str:
     return "safe"
 
 
-def analyse_chat(text: str) -> dict:
-    """Parse a WhatsApp export and score every message.
+def analyse_message(message: dict) -> dict:
+    from .rules import score_message
 
-    Step-1 skeleton: every non-empty line is a "safe" message. Replaced by the
-    real parser / rules / replies in later steps.
-    """
-    messages = []
-    for i, line in enumerate(l for l in text.splitlines() if l.strip()):
-        messages.append({
-            "index": i,
-            "time": "",
-            "sender": "",
-            "text": line,
-            "score": 0,
-            "level": "safe",
-            "reasons": [],
-            "extracted": {"phones": [], "accounts": [], "links": []},
-            "replies": {"en": "", "ms": "", "zh": ""},
-        })
+    result = score_message(message)
+    level = level_for(result["score"])
+    # Safe messages are "noise": no reasons shown, nothing to reply to.
+    reasons = result["reasons"] if level != "safe" else []
+    return {
+        "index": message["index"],
+        "time": message["time"],
+        "sender": message["sender"],
+        "text": message["text"],
+        "score": result["score"],
+        "level": level,
+        "reasons": reasons,
+        "extracted": result["extracted"],
+        "replies": {"en": "", "ms": "", "zh": ""},
+    }
+
+
+def analyse_chat(text: str) -> dict:
+    """Parse a WhatsApp export and score every message."""
+    from .parser import parse_chat
+
+    messages = [analyse_message(m) for m in parse_chat(text)]
     return {
         "total_messages": len(messages),
-        "flagged_count": 0,
+        "flagged_count": sum(1 for m in messages if m["level"] != "safe"),
         "messages": messages,
     }
