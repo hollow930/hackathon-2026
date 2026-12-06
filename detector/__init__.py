@@ -7,6 +7,12 @@ JSON structure described in CLAUDE.md ("API contract").
 LEVEL_DANGER = 60
 LEVEL_WATCH = 30
 
+# Colour bands for the scam probability. Yellow matches the "watch" level;
+# orange and red split "danger" so the strongest cases stand out.
+COLOR_RED = 80
+COLOR_ORANGE = 60
+COLOR_YELLOW = LEVEL_WATCH
+
 
 def level_for(score: int) -> str:
     if score >= LEVEL_DANGER:
@@ -16,12 +22,24 @@ def level_for(score: int) -> str:
     return "safe"
 
 
+def color_for(probability: int) -> str:
+    """"none" (looks safe), "yellow" (possible), "orange" (likely), "red" (very likely)."""
+    if probability >= COLOR_RED:
+        return "red"
+    if probability >= COLOR_ORANGE:
+        return "orange"
+    if probability >= COLOR_YELLOW:
+        return "yellow"
+    return "none"
+
+
 def analyse_message(message: dict) -> dict:
     from .replies import build_replies
     from .rules import score_message
 
     result = score_message(message)
-    level = level_for(result["score"])
+    score = result["score"]
+    level = level_for(score)
     # Safe messages are "noise": no reasons shown, nothing to reply to.
     reasons = result["reasons"] if level != "safe" else []
     return {
@@ -29,7 +47,9 @@ def analyse_message(message: dict) -> dict:
         "time": message["time"],
         "sender": message["sender"],
         "text": message["text"],
-        "score": result["score"],
+        "score": score,
+        "probability": score,          # % chance it's a scam, as shown to users
+        "color": color_for(score),
         "level": level,
         "reasons": reasons,
         "extracted": result["extracted"],
