@@ -80,30 +80,51 @@ Tuned for the scams Malaysian families actually see, in English, BM and 中文:
 
 ### How well it works
 
-We measured Bising honestly, and the result shows its limits.
+We measured Bising honestly. Rules alone missed most new scam wording, so we added a
+small local model.
 
-| Test set | Scams caught | False alarms on normal messages |
+On fresh messages ([`labelled_fresh.json`](sample_data/labelled_fresh.json), 25 scams + 25
+normal, written separately from the rules; the model was trained **without** these 50 messages
+for this measurement):
+
+| Detector | Scams caught | False alarms on normal messages |
 |---|---|---|
-| **Fresh messages the rules have never seen** ([`labelled_fresh.json`](sample_data/labelled_fresh.json), 25 scams + 25 normal, written by a teammate without looking at the rules) | **5 of 25 (20%)** | **2 of 25 (8%)** |
-| Messages the rules were tuned on ([`labelled_messages.json`](sample_data/labelled_messages.json), 76 scams + 75 normal) | 76 of 76 (100%) | 0 of 75 (0%) |
+| Rules alone | 5 of 25 (20%) | 2 of 25 (8%) |
+| **Rules + small local model** | **22 of 25 (88%)** | **4 of 25 (16%)** |
 
-The second row is **not** a real accuracy figure: we improved the rules while looking at
-those exact messages, so of course they all pass. It is kept as a check that changes don't
-break anything.
+**Provisional until the holdout test.** [`labelled_holdout.json`](sample_data/labelled_holdout.json)
+holds 50 more messages written by another teammate. The model never trains on any file
+with "holdout" in its name, and the holdout set is run once for the final number.
 
-The first row is the honest one. Bising reliably catches the scam patterns it has rules
-for (the ones in our sample chat: fake parcel fees, LHDN refunds, PDRM / Macau scams,
-.apk files, "new number" requests, guaranteed-return investments). But a scam written in
-different words, or a type we haven't written rules for (zakat refunds, phone-line
-cut-offs, gambling tips, "your son is detained"), often gets through. Rules match phrases;
-they don't understand meaning.
+What the model changed: rules only match phrases they were written for, so a scam in new
+wording (zakat refunds, phone-line cut-offs, gambling tips, "your son is detained") used to
+slip through. The model learns how scam messages *read* in general, so it catches many of
+those. The cost is more false alarms (16% vs 8%), mostly on normal messages that talk about
+money, bills or banks. That's why the model can only raise a message to yellow
+("possible scam") on its own, never to red, and every reason you see still comes from the
+rules.
+
+The tuned set ([`labelled_messages.json`](sample_data/labelled_messages.json), 76 scams +
+75 normal) passes 100%, but that's **not** an accuracy figure: we built the rules while
+looking at those exact messages. It's kept as a check that changes don't break anything.
 
 Run it yourself:
 
 ```bash
-python -m detector.evaluate                                   # the tuned set
-python -m detector.evaluate sample_data/labelled_fresh.json   # the honest test
+python -m detector.evaluate                                     # the tuned set
+python -m detector.evaluate sample_data/labelled_fresh.json     # fresh messages
+python -m detector.evaluate sample_data/labelled_holdout.json   # the final, honest test
 ```
+
+### Under the hood
+
+- **Rules** (`detector/rules.py`): warning signs with points, in EN / BM / 中文, plus
+  conversation checks (`detector/conversation.py`).
+- **Small local model** (`detector/model.py`): a logistic regression over word pieces
+  (words, word pairs, 3-letter chunks, Chinese character pairs), trained on our synthetic
+  labelled examples when the app starts. It's **plain Python with no extra libraries, runs
+  locally on the Bising server, and sends nothing anywhere.** No AI service or API is used.
+- **Flask** web app with vanilla JS/CSS, served by gunicorn or PythonAnywhere.
 
 ## Run it locally
 
@@ -187,15 +208,19 @@ kept only as an alternative.
 - Your chat is processed **in memory only**. It is **never saved to disk, stored in a
   database or written to logs**.
 - No account, no tracking, no AI service: the chat never leaves the Bising server.
+- The scam-wording model runs **locally in plain Python** on the same server. Your messages
+  are only scored, never used for training, and nothing is sent anywhere.
 - All sample data is **synthetic**. Every person, phone number, bank account and link in
   it is made up.
 
 ## Limitations
 
-- Detection is **rule-based** (keywords, link patterns, file types). On fresh messages it
-  caught only 20% of scams (see *How well it works*): it misses new scam wording and new
-  scam types, and can sometimes flag harmless messages. Treat it as a second pair of eyes
-  for the common scams, not a guarantee.
+- Detection is **rules plus a small local model**. On fresh messages it caught 22 of 25
+  scams but also wrongly flagged 4 of 25 normal messages (provisional, see *How well it
+  works*). It can still miss scams and flag harmless money talk. Treat it as a second pair
+  of eyes, not a guarantee.
+- The model learned from a few hundred synthetic examples, not real chats, so its idea of
+  "scam wording" is limited to what we wrote.
 - Pieces of a split-up message are only joined when nobody else replies in between.
 - It reads exported text only: it can't see images, voice notes or the contents of links.
 - Rules are tuned for Malaysian scams in English, Bahasa Melayu and Chinese.
