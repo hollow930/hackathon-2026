@@ -246,6 +246,7 @@ kept only as an alternative.
 | **Shahad** | Backend: Flask app, chat parser, detection rules, tests |
 | **Aruba** | Frontend: upload page, noise-to-signal timeline, message detail panel |
 | **Hriday** | Sample data, reply templates, docs, deployment, pitch |
+| **Fatima** | Idea generation, and testing and verifying each build |
 
 ## Credits
 
