@@ -396,7 +396,7 @@
         </div>
         <div class="d-meta">
           <span class="level-badge ${m.color}">${TONES[m.color].label}</span>
-          <p class="d-prob">${m.probability}% chance this is a scam</p>
+          <p class="d-prob">${m.probability}% likely to be a scam</p>
           <p class="d-from">From <strong>${escapeHtml(m.sender)}</strong> · ${escapeHtml(m.time)}</p>
         </div>
       </div>

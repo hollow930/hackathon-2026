@@ -344,7 +344,7 @@ button { font: inherit; }
   font-variant-numeric: tabular-nums;
 }
 .score-ring.red, .score-ring.orange, .score-ring.yellow { --c: var(--tone); }
-.score-ring > span { font-size: 1.05rem; }
+.score-ring > span { font-size: .92rem; letter-spacing: -.02em; }
 .d-meta { min-width: 0; }
 .level-badge {
   display: inline-block; padding: 3px 11px; border-radius: 999px;
