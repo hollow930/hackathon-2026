@@ -1,10 +1,86 @@
-# CLAUDE.md
+# CLAUDE.md — Bising
+
+## What we're building
+**Bising** — find the scam in the family group chat.
+Theme: "Signal in the noise" — build a tool that helps someone spot, understand or respond to a security risk.
+Users: young adults protecting older relatives in family WhatsApp groups (Malaysia).
+Flow: upload a WhatsApp chat export → most messages fade out as noise → risky ones are highlighted →
+click one to see plain-English reasons → copy a polite reply (EN / BM / 中文) → check numbers on Semak Mule.
 
 ## Stack
-- Python 3 + Flask
+- Python 3 + Flask, Jinja templates, vanilla JS/CSS (no build step)
 - Dependencies installed in a local `venv/` (git-ignored)
+- No database. Deploy on Render with gunicorn (`gunicorn app:app`)
+- Rule-based detection (no paid AI API needed)
+
+## Privacy
+- Uploaded chats are processed in memory and NEVER saved to disk or logged.
+- Use only synthetic sample data. No real people, phone numbers or bank accounts.
+
+## Layout
+- `app.py` — Flask app (named `app`)
+- `detector/parser.py` — WhatsApp export parser (Android + iOS formats)
+- `detector/rules.py` — detection signals and scoring
+- `detector/replies.py` — builds EN/BM/中文 replies from templates
+- `detector/reply_templates.json` — reply text per reason type
+- `templates/`, `static/` — frontend
+- `sample_data/` — synthetic chats
+- `tests/` — pytest
+- `pitch/` — pitch outline and demo script
+
+## API contract (do not change without telling the team)
+POST /analyse  (multipart file field "chat", max 2 MB)
+GET  /analyse/sample  → same JSON, using sample_data/family_chat_android.txt
+
+Response:
+{
+  "total_messages": int,
+  "flagged_count": int,
+  "messages": [
+    {
+      "index": int,
+      "time": str,
+      "sender": str,
+      "text": str,
+      "score": 0-100,
+      "level": "safe" | "watch" | "danger",
+      "reasons": [ { "type": str, "evidence": str, "explanation": str } ],
+      "extracted": { "phones": [str], "accounts": [str], "links": [str] },
+      "replies": { "en": str, "ms": str, "zh": str }
+    }
+  ]
+}
+
+Levels: danger >= 60, watch 30–59, safe < 30.
+Reason types: link_lookalike, link_shortener, link_risky_tld, apk, urgency, impersonation, money_request.
+
+## Detection signals
+- Lookalike / shortened links, raw IP links, punycode (xn--), risky TLDs (.top .xyz .click .icu .shop .live)
+- .apk attachments or links (always danger)
+- Urgency words in EN / BM / 中文 (urgent, segera, akaun dibekukan, 紧急, 马上 …)
+- Impersonation: PDRM, polis, LHDN, Bank Negara, Pos Laju, Maybank, CIMB, mahkamah/court, Macau
+- Money / credential requests: transfer, TAC, OTP, PIN, password, deposit, "guaranteed returns"
+
+## Response guidance shown to users
+- Check extracted phone numbers / bank accounts on Semak Mule: https://semakmule.rmp.gov.my
+- Already clicked or paid? Call NSRC 997 immediately (24 hours) and contact your bank.
+
+## Team, branches and file ownership
+| Branch     | Owner      | Files |
+|------------|------------|-------|
+| `backend`  | Shahad     | app.py, requirements.txt, detector/*.py, tests/ |
+| `frontend` | Aruba  | templates/, static/ |
+| `extras`   | Hriday | sample_data/, detector/reply_templates.json, README.md, render.yaml, Procfile, pitch/ |
+
+- Only edit files your branch owns. If you need a change in someone else's files, ask them.
+- Never commit directly to `main`. Only Shahad merges into `main` (about once an hour).
+- Commit after each working piece with a clear message, and push your branch.
+- Before starting new work: `git fetch origin` and merge `origin/main` into your branch.
 
 ## Rules
 - **Never commit `.env` or any API keys, tokens, or secrets.** Load them from environment variables (e.g. via `python-dotenv`), never hard-code them.
 - Before committing, check `git status` / `git diff --cached` to make sure no secrets are staged.
 - Keep `.gitignore` covering `.env`, `venv/` and `__pycache__/`.
+- The repo is PUBLIC — assume anything committed is visible to everyone.
+- Credit all libraries and AI tools (including Claude Code) in README.md.
+- Keep explanations shown to users in plain, non-technical language.
