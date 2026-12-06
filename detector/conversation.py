@@ -161,7 +161,7 @@ def link_messages(messages: list[dict], results: list[dict]) -> None:
         if first_seen[sender] == i and i >= MIN_EARLIER_MESSAGES:
             _link(results, i, [], FIRST_MESSAGE_CLAIM, claim_ev,
                   f"This is the first message from {sender} in this chat, and it claims to be family "
-                  "on a new number. Call the person on the number you already know to check.")
+                  "on a new number or someone else's phone. Call the person on the number you already know to check.")
         for j in range(i + 1, min(n, i + 1 + FOLLOW_UP_WINDOW)):
             if messages[j]["sender"] != sender or not active[j]:
                 continue
@@ -169,11 +169,12 @@ def link_messages(messages: list[dict], results: list[dict]) -> None:
             if not (later.get("money_ask") or later["extracted"]["accounts"]):
                 continue
             _link(results, j, [i], NEW_NUMBER_THEN_MONEY, _evidence(later, ("money_request",)),
-                  f"Earlier{_when(m)}, {sender} said they have a new number. Now they are asking for money. "
-                  "That is exactly how \"new number\" scams work: call them on their old number first.")
+                  f"Earlier{_when(m)}, {sender} claimed to be family on a new number or someone else's phone. "
+                  "Now they are asking for money. That is exactly how \"new number\" scams work: "
+                  "call the person on the number you already know first.")
             _link(results, i, [j], CLAIM_THEN_MONEY, claim_ev,
-                  f"A few messages later{_when(messages[j])}, {sender} asks for money. A \"new number\" "
-                  "followed by a money request is a classic scam.")
+                  f"A few messages later{_when(messages[j])}, {sender} asks for money. Claiming to be family on a "
+                  "new number, then asking for money, is a classic scam.")
             break
 
     # 3: numbers that also appear in a likely scam

@@ -8,6 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/og-image.png">
+  <meta name="theme-color" content="#0f6e64">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bising">
+  <meta property="og:title" content="Bising: spot the scam in any group chat">
+  <meta property="og:description" content="Upload a WhatsApp chat. Bising fades out the everyday noise, highlights likely scams, explains why in plain words and gives you a kind reply in English, BM or 中文.">
+  <meta property="og:image" content="{{ request.url_root }}static/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="{{ request.url_root }}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -31,6 +43,11 @@
         Bising hides the everyday chatter, highlights the messages that need a closer look, and gives
         you a polite reply you can send.</p>
 
+      <button id="sample-btn" class="btn btn-primary btn-big" type="button">Try a sample family chat</button>
+      <p class="sample-note">No chat handy? See Bising find the scams in a made-up family group.</p>
+
+      <div class="or-divider"><span>or check your own chat</span></div>
+
       <label id="dropzone" class="dropzone" for="file-input">
         <input id="file-input" type="file" accept=".txt,text/plain" hidden>
         <span class="dz-icon" aria-hidden="true">
@@ -50,9 +67,6 @@
         </div>
       </form>
 
-      <div class="or-divider"><span>or</span></div>
-
-      <button id="sample-btn" class="btn btn-primary btn-big" type="button">Try a sample family chat</button>
 
       <p class="privacy">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -107,6 +121,8 @@
         ✅ Looks fine, but if it asks for money or codes, check with the person by phone.
       </p>
 
+      <div id="summary-mobile" class="summary-mobile" hidden></div>
+
       <div class="results-grid">
         <div class="timeline-card">
           <ol id="timeline" class="timeline" aria-label="Chat messages"></ol>
@@ -114,7 +130,6 @@
 
         <aside id="detail" class="detail" aria-live="polite">
           <div id="detail-empty" class="detail-empty">
-            <div class="detail-empty-icon" aria-hidden="true">👆</div>
             <p>Tap a highlighted message to see why it was flagged and what to reply.</p>
           </div>
           <div id="detail-body" class="detail-body" hidden></div>
@@ -136,7 +151,8 @@
   </dialog>
 
   <footer class="site-footer wrap">
-    <p>Bising uses simple rules, not AI, and can miss things. If in doubt, ask before you click.
+    <p>Bising uses simple rules and a small model that runs on our server: your chat is never sent to an AI
+      company or saved. It can miss things, so if in doubt, ask before you click.
       Scam hotline: <strong>NSRC 997</strong> (24 hours).</p>
   </footer>
 
