@@ -70,10 +70,11 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 > number that already appeared in a scam. And it leaves people's scam warnings alone.
 > Flask, Python, plain rules: fast, free and explainable."
 
-*(Slide: **"Catches X% of scams · false alarms on Y% of normal messages"**, tested on 151
-labelled synthetic messages in English, BM and Chinese (`sample_data/labelled_messages.json`).
-Placeholder: fill in X and Y once the test script has run. Say: "We tested it on 150
-messages it had never seen, including scam wording we didn't write rules for.")*
+*(Slide: **"Catches 86% of scams · false alarms on 11% of normal messages"**. PROVISIONAL:
+replace with the numbers from `python -m detector.evaluate sample_data/labelled_fresh.json`
+once Shahad runs it. The fresh set is 100 messages the team wrote without looking at the
+rules, so it's the honest number. Say: "We tested it on messages written without looking at
+our rules, in English, BM, Chinese and Manglish.")*
 
 ## 5. Privacy (3:15 – 3:25)
 
