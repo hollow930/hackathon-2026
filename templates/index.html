@@ -39,6 +39,16 @@
         <span class="dz-or">or <span class="link-like">choose a file</span></span>
       </label>
 
+      <form id="paste-form" class="paste-box" novalidate>
+        <label for="paste-input" class="paste-label">Or paste one suspicious message</label>
+        <textarea id="paste-input" class="paste-input" rows="3" maxlength="5000"
+                  placeholder="Paste the message here…" aria-describedby="paste-count"></textarea>
+        <div class="paste-foot">
+          <span id="paste-count" class="paste-count" aria-live="polite">0 / 5,000</span>
+          <button id="paste-btn" class="btn btn-outline" type="submit" disabled>Check message</button>
+        </div>
+      </form>
+
       <div class="or-divider"><span>or</span></div>
 
       <button id="sample-btn" class="btn btn-primary btn-big" type="button">Try a sample family chat</button>
@@ -64,14 +74,14 @@
     <!-- Loading -->
     <section id="loading-view" class="loading-view" hidden aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
-      <p>Reading the chat…</p>
+      <p id="loading-text">Reading the chat…</p>
     </section>
 
     <!-- Results -->
     <section id="results-view" class="results-view" hidden>
       <div class="results-bar">
         <p class="counter" aria-live="polite">
-          <strong id="count-total">0</strong> messages
+          <strong id="count-total">0</strong> <span id="count-total-label">messages</span>
           <span class="dot" aria-hidden="true">·</span>
           <strong id="count-flagged" class="flag-count">0</strong> <span id="count-flagged-label">need attention</span>
         </p>
@@ -85,6 +95,11 @@
           <button id="reset-btn" class="btn btn-ghost" type="button">Check another chat</button>
         </div>
       </div>
+
+      <p id="single-note" class="single-note" role="status" hidden>
+        <span aria-hidden="true">✅</span>
+        Looks fine, but if it asks for money or codes, check with the person by phone.
+      </p>
 
       <div class="results-grid">
         <div class="timeline-card">

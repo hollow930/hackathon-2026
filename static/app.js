@@ -63,6 +63,14 @@
   const detailEmpty = $("detail-empty");
   const detailBody = $("detail-body");
   const backdrop = $("sheet-backdrop");
+  const pasteForm = $("paste-form");
+  const pasteInput = $("paste-input");
+  const pasteCount = $("paste-count");
+  const pasteBtn = $("paste-btn");
+  const loadingText = $("loading-text");
+  const countTotalLabel = $("count-total-label");
+  const singleNote = $("single-note");
+  const MAX_PASTE = 5000; // matches backend limit for /analyse/text
 
   let messages = [];
   let activeIndex = null;
@@ -298,9 +306,47 @@
     return readJson(res);
   }
 
+  function showLoading(text) {
+    loadingText.textContent = text;
+    show(loadingView);
+  }
+
+  /** Check one pasted message with POST /analyse/text. */
+  async function analysePasted() {
+    errorEl.hidden = true;
+    const text = pasteInput.value.trim();
+    if (!text) {
+      showError("Paste a message to check.");
+      pasteInput.focus();
+      return;
+    }
+    if (text.length > MAX_PASTE) {
+      showError(`That's too long. Keep it under ${MAX_PASTE.toLocaleString("en")} characters, or upload the chat export instead.`);
+      return;
+    }
+    showLoading("Checking the message…");
+    try {
+      const res = await fetch("/analyse/text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      render(normalise(await readJson(res)), { fromPaste: true });
+    } catch (err) {
+      showError(err.message || "Couldn't check that message.");
+    }
+  }
+
+  function updatePasteCount() {
+    const n = pasteInput.value.length;
+    pasteCount.textContent = `${n.toLocaleString("en")} / ${MAX_PASTE.toLocaleString("en")}`;
+    pasteCount.classList.toggle("near-limit", n >= MAX_PASTE * 0.9);
+    pasteBtn.disabled = pasteInput.value.trim() === "";
+  }
+
   async function loadSample() {
     errorEl.hidden = true;
-    show(loadingView);
+    showLoading("Reading the chat…");
     try {
       const data = USE_MOCK ? await fetchMock() : await readJson(await fetch("/analyse/sample"));
       render(normalise(data));
@@ -324,7 +370,7 @@
       showError("That file is empty. Please export the chat again.");
       return;
     }
-    show(loadingView);
+    showLoading("Reading the chat…");
     try {
       let data;
       if (USE_MOCK) {
@@ -341,7 +387,10 @@
   }
 
   // ---------- Rendering ----------
-  function render(result) {
+  let renderToken = 0;
+
+  function render(result, opts = {}) {
+    const token = ++renderToken;
     messages = result.messages;
     activeIndex = null;
     closeDetail();
@@ -405,6 +454,9 @@
     // Counter
     countTotal.textContent = "0";
     countFlagged.textContent = "0";
+    countTotalLabel.textContent = result.total === 1 ? "message" : "messages";
+    // A pasted message that looks safe gets a reassuring (but careful) note.
+    singleNote.hidden = !(opts.fromPaste && result.flagged === 0 && messages.length > 0);
     countFlaggedLabel.textContent = result.flagged === 1 ? "needs attention" : "need attention";
     countFlagged.closest(".counter").classList.toggle("all-clear", result.flagged === 0);
     if (result.flagged === 0) countFlaggedLabel.textContent = "need attention. Looks clean 🎉";
@@ -427,6 +479,11 @@
       setTimeout(() => {
         timeline.classList.add("settled");
         scrollToFirstFlagged();
+        // Pasted message flagged? Go straight to the explanation.
+        if (opts.fromPaste && token === renderToken && !resultsView.hidden) {
+          const first = messages.findIndex((m) => m.level !== "safe");
+          if (first !== -1) openDetail(first);
+        }
       }, reducedMotion.matches ? 0 : spread + 900);
     }, pause);
   }
@@ -492,7 +549,7 @@
         <div class="d-meta">
           <span class="level-badge ${m.color}">${TONES[m.color].label}</span>
           <p class="d-prob">${m.probability}% likely to be a scam</p>
-          <p class="d-from">From <strong>${escapeHtml(m.sender)}</strong> · ${escapeHtml(m.time)}</p>
+          <p class="d-from">From <strong>${escapeHtml(m.sender)}</strong>${m.time ? ` · ${escapeHtml(m.time)}` : ""}</p>
         </div>
       </div>
 
@@ -602,6 +659,14 @@
 
   // ---------- Events ----------
   sampleBtn.addEventListener("click", loadSample);
+
+  pasteInput.addEventListener("input", updatePasteCount);
+  pasteForm.addEventListener("submit", (e) => { e.preventDefault(); analysePasted(); });
+  pasteInput.addEventListener("keydown", (e) => {
+    // Ctrl/Cmd + Enter checks the message; plain Enter keeps adding lines.
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); analysePasted(); }
+  });
+  updatePasteCount();
   fileInput.addEventListener("change", () => analyseFile(fileInput.files[0]));
 
   ["dragenter", "dragover"].forEach((ev) =>
@@ -681,6 +746,7 @@
   });
 
   resetBtn.addEventListener("click", () => {
+    renderToken++; // cancel any pending auto-open from the last results
     closeDetail();
     fileInput.value = "";
     errorEl.hidden = true;
