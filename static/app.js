@@ -16,7 +16,21 @@
     urgency:        { label: "Pressure to act fast", icon: "⏰" },
     impersonation:  { label: "Pretends to be official", icon: "🎭" },
     money_request:  { label: "Asks for money or codes", icon: "💸" },
+    investment:     { label: "Promises guaranteed profits", icon: "📈" },
+    prize_offer:    { label: "Too-good-to-be-true offer", icon: "🎁" },
+    job_offer:      { label: "Easy-money job offer", icon: "💼" },
+    account_alert:  { label: "Fake account or delivery alert", icon: "🚨" },
+    threat:         { label: "Threat or blackmail", icon: "⚠️" },
+    link_unknown:   { label: "Link to unknown website", icon: "🔗" },
   };
+  // Scam probability colours (match the backend: red >= 80, orange 60-79, yellow 30-59).
+  const TONES = {
+    red:    { label: "Very likely scam", short: "very likely" },
+    orange: { label: "Likely scam", short: "likely" },
+    yellow: { label: "Possible scam", short: "possible" },
+  };
+  const TONE_CLASSES = ["red", "orange", "yellow", "danger", "watch"];
+  function colorFor(p) { return p >= 80 ? "red" : p >= 60 ? "orange" : p >= 30 ? "yellow" : "none"; }
   const LANGS = [
     { key: "en", label: "EN" },
     { key: "ms", label: "BM" },
@@ -113,12 +127,19 @@
       const score = Math.max(0, Math.min(100, Number(m.score) || 0));
       let level = m.level;
       if (!["safe", "watch", "danger"].includes(level)) level = score >= 60 ? "danger" : score >= 30 ? "watch" : "safe";
+      const probability = Math.max(0, Math.min(100, Math.round(Number(m.probability ?? score) || 0)));
+      let color = m.color;
+      if (!["none", "yellow", "orange", "red"].includes(color)) color = colorFor(probability);
+      if (level === "safe") color = "none";
+      else if (color === "none") color = "yellow";
       return {
         index: Number.isFinite(m.index) ? m.index : i,
         time: m.time || "",
         sender: m.sender || "Unknown",
         text: m.text || "",
         score,
+        probability,
+        color,
         level,
         reasons: Array.isArray(m.reasons) ? m.reasons : [],
         extracted: {
@@ -232,7 +253,7 @@
     closeDetail();
     detailEmpty.hidden = false;
     detailBody.hidden = true;
-    detail.classList.remove("danger", "watch");
+    detail.classList.remove(...TONE_CLASSES);
     onlyFlagged.checked = false;
 
     timeline.className = "timeline";
@@ -259,12 +280,12 @@
 
       const flagged = m.level !== "safe";
       const li = document.createElement("li");
-      li.className = `msg ${m.level}${flagged ? " flagged" : ""}`;
+      li.className = flagged ? `msg ${m.color} flagged` : "msg safe";
       li.dataset.i = String(i);
 
       const delay = n > 1 ? Math.round((i / (n - 1)) * spread) : 0;
       const label = flagged
-        ? `${m.level === "danger" ? "Danger" : "Watch"} · ${reasonInfo(m.reasons[0] && m.reasons[0].type).label}`
+        ? `${m.probability}% · ${TONES[m.color].label}`
         : "";
       const evidences = m.reasons.map((r) => r.evidence);
 
@@ -293,6 +314,14 @@
     countFlaggedLabel.textContent = result.flagged === 1 ? "needs attention" : "need attention";
     countFlagged.closest(".counter").classList.toggle("all-clear", result.flagged === 0);
     if (result.flagged === 0) countFlaggedLabel.textContent = "need attention. Looks clean 🎉";
+    const legend = $("risk-legend");
+    if (legend) {
+      const counts = { red: 0, orange: 0, yellow: 0 };
+      messages.forEach((m) => { if (counts[m.color] !== undefined) counts[m.color] += 1; });
+      legend.innerHTML = Object.keys(TONES).map((c) =>
+        `<span class="legend-item ${c}"><span class="legend-dot" aria-hidden="true"></span>${counts[c]} ${TONES[c].short}</span>`).join("");
+      legend.hidden = result.flagged === 0;
+    }
 
     // The demo moment: show the raw noise briefly, then fade it away.
     const pause = reducedMotion.matches ? 0 : 700;
@@ -347,8 +376,8 @@
     const li = timeline.querySelector(`.msg[data-i="${i}"]`);
     if (li) li.classList.add("active");
 
-    detail.classList.remove("danger", "watch");
-    detail.classList.add(m.level);
+    detail.classList.remove(...TONE_CLASSES);
+    detail.classList.add(m.color);
 
     const evidences = m.reasons.map((r) => r.evidence);
     const checkable = [
@@ -362,11 +391,12 @@
       <button class="sheet-close" type="button" aria-label="Close details">×</button>
 
       <div class="d-top">
-        <div class="score-ring ${m.level}" style="--p:${m.score}" role="img" aria-label="Risk score ${m.score} out of 100">
-          <span>${m.score}</span>
+        <div class="score-ring ${m.color}" style="--p:${m.probability}" role="img" aria-label="${m.probability} percent likely to be a scam">
+          <span>${m.probability}%</span>
         </div>
         <div class="d-meta">
-          <span class="level-badge ${m.level}">${m.level === "danger" ? "Danger" : "Watch out"}</span>
+          <span class="level-badge ${m.color}">${TONES[m.color].label}</span>
+          <p class="d-prob">${m.probability}% likely to be a scam</p>
           <p class="d-from">From <strong>${escapeHtml(m.sender)}</strong> · ${escapeHtml(m.time)}</p>
         </div>
       </div>
