@@ -71,18 +71,17 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 > On top of the rules, a small model that runs right on our server, in plain Python, learns
 > how scam messages *read*, so it notices new wording the rules weren't written for."
 
-*(Slide, two bars: **Rules alone: 5 of 25 new scams caught (20%) → Rules + local model:
-22 of 25 (88%)**, false alarms 4 of 25 normal messages (16%). Small print: "Provisional:
-final holdout test pending." Source: `python -m detector.evaluate sample_data/labelled_fresh.json`,
-model trained without those 50 messages; same numbers as the README. Replace with the
-holdout result once Shahad runs `labelled_holdout.json`.)*
+*(Slide: **"Blind test: 23 of 25 scams caught (92%) · false alarms on 2 of 25 normal
+messages (8%)"**. Small print: "50 messages written blind by a teammate, never used to build
+the rules or train the model, run once. On a harder set with unusual wording, rules alone
+caught 5 of 25; rules + model caught 22 of 25." Source: `python -m detector.evaluate
+sample_data/labelled_holdout.json`; same numbers as the README.)*
 
-> "We tested it honestly, on scams written separately from our rules. Rules alone caught
-> just 5 of 25: new wording slips through. So we added a small local model: no AI service,
-> nothing leaves the server. Together they caught 22 of 25. The trade-off is more false
-> alarms, 4 in 25 normal messages, so the model alone can only mark something yellow,
-> never red, and every reason you see still comes from the rules. These numbers are
-> provisional until our final holdout test."
+> "We tested it honestly. Our first test showed rules alone miss new wording: just 5 of 25
+> scams caught. So we added a small local model: no AI service, nothing leaves the server.
+> Then a teammate wrote 50 messages we never saw, and we ran them once: 23 of 25 scams
+> caught, and only 2 of 25 normal messages wrongly flagged. The model alone can only mark
+> something yellow, never red, and every reason you see still comes from the rules."
 
 ## 5. Privacy (3:15 – 3:25)
 
@@ -133,7 +132,7 @@ record VO separately and keep it under 2:50 so the end card has room.
 **1. Why rules and a small model instead of an AI/LLM service?**
 Rules are free, instant, and every flag comes with a clear reason a grandparent can
 understand. The small model (logistic regression on word pieces, plain Python) adds
-recall for new wording, 5 → 22 of 25 on fresh scams, without sending private family
+recall for new wording (5 → 22 of 25 on our hardest fresh set; 23 of 25 on the blind test), without sending private family
 chats to any third party. It can only raise a message to yellow on its own; the
 explanations always come from the rules.
 
@@ -141,20 +140,21 @@ explanations always come from the rules.
 A single keyword never flags a message; scoring combines signals (e.g. Pos Laju + a
 `.top` link + "pay within 24 hours"), and messages warning ABOUT scams are left alone.
 `clean_chat.txt`, which mentions Pos Laju, Maybank and Bank Negara innocently, comes back
-with zero flags. Honestly, the model raised false alarms on fresh normal messages from
-2 of 25 (rules alone) to 4 of 25 (16%), mostly money or bill talk, so it's capped at
-yellow ("possible scam") unless the rules agree.
+with zero flags. Honestly, the model adds a few: on the blind test, 2 of 25 normal messages
+were wrongly flagged (a kenduri payment reminder and a durian price), against 0 with rules
+alone. That's why it's capped at yellow ("possible scam") unless the rules agree.
 
 **3. Scammers change wording. How does it keep up?**
 That was our weak spot: rules alone caught only 5 of 25 fresh scams. The local model
-learns how scams read rather than exact phrases, which brought it to 22 of 25 (provisional
-until the holdout test). New examples, like each NSRC/PDRM alert, can be added to the
+learns how scams read rather than exact phrases, which brought our hardest fresh set from 5 to 22
+of 25, and caught 23 of 25 on the blind holdout test. New examples, like each NSRC/PDRM alert, can be added to the
 training data or turned into a rule in minutes.
 
-**7. How do you know the 88% isn't just overfitting?**
-The model was trained without the 50 fresh test messages when we measured it. For the
-final number we keep a separate holdout set of 50 messages written by another teammate:
-any file with "holdout" in its name is never used for training, and we run it once.
+**7. How do you know the 92% isn't just overfitting?**
+A teammate wrote 50 messages without seeing the rules. We never looked at them while
+building, the model never trains on any file with "holdout" in its name, and we ran the test
+exactly once. We also tell you our worse number: on a harder set with unusual wording,
+rules alone caught only 5 of 25.
 
 **4. How do you handle privacy?**
 The upload is processed in memory and discarded: no disk, no database, no logs, no

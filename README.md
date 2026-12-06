@@ -83,23 +83,29 @@ Tuned for the scams Malaysian families actually see, in English, BM and 中文:
 We measured Bising honestly. Rules alone missed most new scam wording, so we added a
 small local model.
 
-On fresh messages ([`labelled_fresh.json`](sample_data/labelled_fresh.json), 25 scams + 25
-normal, written separately from the rules; the model was trained **without** these 50 messages
-for this measurement):
+**Final result, on the holdout test** ([`labelled_holdout.json`](sample_data/labelled_holdout.json):
+25 scams + 25 normal messages written blind by a teammate, never seen while building the
+rules, never used to train the model, and run once):
 
 | Detector | Scams caught | False alarms on normal messages |
 |---|---|---|
-| Rules alone | 5 of 25 (20%) | 2 of 25 (8%) |
-| **Rules + small local model** | **22 of 25 (88%)** | **4 of 25 (16%)** |
+| Rules alone | 21 of 25 (84%) | 0 of 25 (0%) |
+| **Rules + small local model** | **23 of 25 (92%)** | **2 of 25 (8%)** |
 
-**Provisional until the holdout test.** [`labelled_holdout.json`](sample_data/labelled_holdout.json)
-holds 50 more messages written by another teammate. The model never trains on any file
-with "holdout" in its name, and the holdout set is run once for the final number.
+The two scams it missed: a "Bukit Aman inspector" money-laundering call, and a "church friend"
+asking you to forward an SMS code. The two false alarms: a reminder to pay RM50 for kenduri
+food, and cheap durian at RM15 per kg.
+
+Earlier, on a harder fresh set ([`labelled_fresh.json`](sample_data/labelled_fresh.json),
+50 messages written in wording far from our rules; model trained without them), rules alone
+caught only 5 of 25 scams and rules + model caught 22 of 25, with 4 of 25 false alarms. We
+had looked at that set while building the model, so the holdout above is the number we quote.
+How much the model adds depends on how unusual the wording is.
 
 What the model changed: rules only match phrases they were written for, so a scam in new
 wording (zakat refunds, phone-line cut-offs, gambling tips, "your son is detained") used to
 slip through. The model learns how scam messages *read* in general, so it catches many of
-those. The cost is more false alarms (16% vs 8%), mostly on normal messages that talk about
+those. The cost is some extra false alarms, mostly on normal messages that talk about
 money, bills or banks. That's why the model can only raise a message to yellow
 ("possible scam") on its own, never to red, and every reason you see still comes from the
 rules.
@@ -113,7 +119,7 @@ Run it yourself:
 ```bash
 python -m detector.evaluate                                     # the tuned set
 python -m detector.evaluate sample_data/labelled_fresh.json     # fresh messages
-python -m detector.evaluate sample_data/labelled_holdout.json   # the final, honest test
+python -m detector.evaluate sample_data/labelled_holdout.json   # the final, honest test (already run once)
 ```
 
 ### Under the hood
@@ -155,6 +161,7 @@ Sample chats live in [`sample_data/`](sample_data/):
 | `clean_chat.txt` | ~75 harmless messages (tests for false alarms) |
 | `labelled_messages.json` | 151 single messages labelled `scam` / `safe` with a category; the rules were tuned on these |
 | `labelled_fresh.json` | 50 single messages written without looking at the rules, for an honest accuracy check |
+| `labelled_holdout.json` | 50 messages written blind by a teammate; never trained on, run once for the final number |
 
 ## Deployment (PythonAnywhere, free)
 
@@ -215,9 +222,9 @@ kept only as an alternative.
 
 ## Limitations
 
-- Detection is **rules plus a small local model**. On fresh messages it caught 22 of 25
-  scams but also wrongly flagged 4 of 25 normal messages (provisional, see *How well it
-  works*). It can still miss scams and flag harmless money talk. Treat it as a second pair
+- Detection is **rules plus a small local model**. On our blind holdout test it caught 23 of
+  25 scams and wrongly flagged 2 of 25 normal messages (see *How well it works*); on a harder
+  set with unusual wording it flagged 4 of 25 normal messages. It can still miss scams and flag harmless money talk. Treat it as a second pair
   of eyes, not a guarantee.
 - The model learned from a few hundred synthetic examples, not real chats, so its idea of
   "scam wording" is limited to what we wrote.
