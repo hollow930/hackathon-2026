@@ -2,9 +2,12 @@
 
 Theme: **Signal in the noise** · Total: **4:00**
 
-**Slides:** the Bising pitch deck (web slides, link in the team chat; 15 slides, speaker notes on
-each). Slides 6–10 repeat the demo with screenshots: skip them when the live demo works, use them if
-it doesn't.
+**Slides:** the Bising pitch deck (web slides, link in the team chat). 11 slides with short speaker
+notes, built around what makes Bising different from other scam alerts:
+cover → hook → problem → **what makes Bising different** (comparison) → #1 finds it for you →
+#2 reads the conversation → #3 helps you respond → #4 a small local model that keeps learning →
+blind test → vision: built into WhatsApp or any chat app → close. The slides take about 2 minutes,
+leaving time for the live demo. Team: Shahad, Aruba, Hriday, Fatima.
 
 Setup before going on stage: app open on the live URL (fallback: `flask --app app run`
 on a laptop), `sample_data/family_chat_android.txt` ready to upload, browser zoom 125%,
