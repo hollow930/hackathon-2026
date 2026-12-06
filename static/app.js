@@ -71,6 +71,10 @@
   const countTotalLabel = $("count-total-label");
   const singleNote = $("single-note");
   const MAX_PASTE = 5000; // matches backend limit for /analyse/text
+  const quizBtn = $("quiz-btn");
+  const quizDialog = $("quiz");
+  const quizBody = $("quiz-body");
+  const quizClose = $("quiz-close");
 
   let messages = [];
   let activeIndex = null;
@@ -460,6 +464,7 @@
     countFlaggedLabel.textContent = result.flagged === 1 ? "needs attention" : "need attention";
     countFlagged.closest(".counter").classList.toggle("all-clear", result.flagged === 0);
     if (result.flagged === 0) countFlaggedLabel.textContent = "need attention. Looks clean 🎉";
+    quizBtn.hidden = !messages.some((m) => m.level !== "safe");
     const legend = $("risk-legend");
     if (legend) {
       const counts = { red: 0, orange: 0, yellow: 0 };
@@ -492,7 +497,8 @@
     if (reducedMotion.matches || target <= 0) { el.textContent = String(target); return; }
     const start = performance.now();
     const step = (now) => {
-      const t = Math.min(1, (now - start) / ms);
+      // rAF timestamps can be slightly earlier than `start`; clamp so the count never goes negative.
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
       const eased = 1 - Math.pow(1 - t, 3);
       el.textContent = String(Math.round(target * eased));
       if (t < 1) requestAnimationFrame(step);
@@ -657,6 +663,160 @@
     timeline.querySelectorAll(".msg.active").forEach((el) => el.classList.remove("active"));
   }
 
+  // ---------- "Spot the scam" quiz ----------
+  const QUIZ_MAX_SCAMS = 5;
+  const QUIZ_MAX = 10;
+  const quiz = { items: [], i: 0, correct: 0, answered: false };
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /** Safe messages worth asking about: real sentences, not media placeholders or deleted messages. */
+  function isQuizzableSafe(m) {
+    const t = m.text.trim();
+    if (/<\s*media omitted\s*>/i.test(t)) return false;
+    if (/\b(image|video|audio|sticker|gif|document) omitted\b/i.test(t)) return false;
+    if (/this message was deleted/i.test(t)) return false;
+    return t.split(/\s+/).filter(Boolean).length >= 4;
+  }
+
+  /** All flagged (max 5) plus as many safe messages, shuffled, max 10. Built from the current results only. */
+  function buildQuiz() {
+    const scams = shuffle(messages.filter((m) => m.level !== "safe")).slice(0, QUIZ_MAX_SCAMS);
+    const safe = shuffle(messages.filter((m) => m.level === "safe" && isQuizzableSafe(m))).slice(0, scams.length);
+    quiz.items = shuffle([...scams, ...safe]).slice(0, QUIZ_MAX);
+    quiz.i = 0;
+    quiz.correct = 0;
+    quiz.answered = false;
+  }
+
+  function quizBubble(m, revealed) {
+    const isScam = m.level !== "safe";
+    const tone = revealed ? (isScam ? m.color : "safe") : "";
+    const text = revealed && isScam ? highlight(m.text, m.reasons.map((r) => r.evidence)) : escapeHtml(m.text);
+    return `
+      <div class="quiz-bubble ${tone}" style="--s-color:${senderColor(m.sender)}">
+        <span class="sender">${escapeHtml(m.sender)}</span>
+        <p class="text">${text}</p>
+      </div>`;
+  }
+
+  function renderQuestion() {
+    const m = quiz.items[quiz.i];
+    const n = quiz.items.length;
+    quiz.answered = false;
+    quizBody.innerHTML = `
+      <div class="quiz-progress">
+        <span>Question ${quiz.i + 1} of ${n}</span>
+        <span class="quiz-bar" aria-hidden="true"><span style="width:${(quiz.i / n) * 100}%"></span></span>
+      </div>
+      <p class="quiz-ask" id="quiz-ask" tabindex="-1">Is this message a scam?</p>
+      <div id="quiz-msg">${quizBubble(m, false)}</div>
+      <div class="quiz-answers" role="group" aria-label="Your answer">
+        <button class="quiz-ans" type="button" data-ans="scam"><span aria-hidden="true">🚩</span> Scam</button>
+        <button class="quiz-ans" type="button" data-ans="fine"><span aria-hidden="true">👍</span> Looks fine</button>
+      </div>
+      <div id="quiz-result" class="quiz-result" aria-live="polite"></div>`;
+    quizBody.querySelector("#quiz-ask").focus();
+  }
+
+  function answerQuestion(ans) {
+    if (quiz.answered) return;
+    quiz.answered = true;
+    const m = quiz.items[quiz.i];
+    const isScam = m.level !== "safe";
+    const right = (ans === "scam") === isScam;
+    if (right) quiz.correct += 1;
+
+    quizBody.querySelectorAll(".quiz-ans").forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.ans === ans) b.classList.add("chosen");
+      if ((b.dataset.ans === "scam") === isScam) b.classList.add("truth");
+    });
+    quizBody.querySelector("#quiz-msg").innerHTML = quizBubble(m, true);
+
+    const top = m.reasons[0];
+    const truth = isScam
+      ? `<span class="quiz-pill ${m.color}">${m.probability}% · ${escapeHtml(TONES[m.color].label)}</span>`
+      : `<span class="quiz-pill safe">${m.probability}% · Looks safe</span>`;
+    const why = isScam
+      ? escapeHtml((top && (top.explanation || reasonInfo(top.type).label)) || "This message has warning signs of a scam.")
+      : "This is everyday family chat.";
+    const last = quiz.i === quiz.items.length - 1;
+
+    quizBody.querySelector("#quiz-result").innerHTML = `
+      <p class="quiz-verdict ${right ? "ok" : "no"}">${right ? "✅ Correct!" : "❌ Not quite"}</p>
+      <p class="quiz-truth">${truth}</p>
+      <p class="quiz-why">${why}</p>
+      <button class="btn btn-primary quiz-next" id="quiz-next" type="button">${last ? "See my score" : "Next →"}</button>`;
+    quizBody.querySelector("#quiz-next").focus();
+  }
+
+  function renderQuizEnd() {
+    const n = quiz.items.length;
+    const x = quiz.correct;
+    const cheer = x === n ? "Perfect! You'd catch these scams in the family chat. 🎉"
+      : x >= n / 2 ? "Well done. Remember: links, app files and money requests deserve a second look."
+      : "Scams can look very real. When in doubt, ask family before you click or pay.";
+    quizBody.innerHTML = `
+      <div class="quiz-end">
+        <p class="quiz-score" id="quiz-score" tabindex="-1">You spotted <strong>${x}</strong> of <strong>${n}</strong></p>
+        <p class="quiz-cheer">${cheer}</p>
+        <div class="quiz-end-actions">
+          <button class="btn btn-primary quiz-big" id="quiz-again" type="button">Try again</button>
+          <button class="btn btn-ghost quiz-big" id="quiz-back" type="button">Back to results</button>
+        </div>
+      </div>`;
+    quizBody.querySelector("#quiz-score").focus();
+  }
+
+  function openQuiz() {
+    stopSpeech();
+    buildQuiz();
+    if (!quiz.items.length) return;
+    if (typeof quizDialog.showModal === "function") quizDialog.showModal();
+    else quizDialog.setAttribute("open", "");
+    renderQuestion();
+  }
+
+  /** Tidy up after the quiz closes (by button, backdrop or Esc) and return focus to the quiz button. */
+  function afterQuizClosed() {
+    // A late "close" event can arrive after the quiz was reopened; leave the new quiz alone.
+    if (quizDialog.open || !quizBody.innerHTML) return;
+    quizBody.innerHTML = "";
+    if (!quizBtn.hidden) quizBtn.focus({ preventScroll: true });
+  }
+
+  function closeQuiz() {
+    if (typeof quizDialog.close === "function") quizDialog.close();
+    else quizDialog.removeAttribute("open");
+    afterQuizClosed();
+  }
+
+  quizBtn.addEventListener("click", openQuiz);
+  quizClose.addEventListener("click", closeQuiz);
+  quizDialog.addEventListener("close", afterQuizClosed); // Esc closes the dialog natively
+  // Clicking the dimmed area outside the card closes the quiz.
+  quizDialog.addEventListener("click", (e) => { if (e.target === quizDialog) closeQuiz(); });
+  quizBody.addEventListener("click", (e) => {
+    const ans = e.target.closest(".quiz-ans");
+    if (ans && !ans.disabled) { answerQuestion(ans.dataset.ans); return; }
+    if (e.target.closest("#quiz-next")) {
+      quiz.i += 1;
+      if (quiz.i < quiz.items.length) renderQuestion();
+      else renderQuizEnd();
+      return;
+    }
+    if (e.target.closest("#quiz-again")) { buildQuiz(); renderQuestion(); return; }
+    if (e.target.closest("#quiz-back")) closeQuiz();
+  });
+
   // ---------- Events ----------
   sampleBtn.addEventListener("click", loadSample);
 
@@ -734,7 +894,7 @@
 
   backdrop.addEventListener("click", closeDetail);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && detail.classList.contains("open")) closeDetail();
+    if (e.key === "Escape" && !quizDialog.open && detail.classList.contains("open")) closeDetail();
   });
   mobileQuery.addEventListener("change", () => {
     if (!mobileQuery.matches) closeDetail();

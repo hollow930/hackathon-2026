@@ -87,6 +87,9 @@
         </p>
         <p id="risk-legend" class="risk-legend" aria-label="Scam likelihood colours" hidden></p>
         <div class="results-actions">
+          <button id="quiz-btn" class="btn btn-quiz" type="button" hidden>
+            <span aria-hidden="true">🎯</span> Test yourself: spot the scam
+          </button>
           <label class="toggle">
             <input id="only-flagged" type="checkbox">
             <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
@@ -118,6 +121,16 @@
   </main>
 
   <div id="sheet-backdrop" class="sheet-backdrop"></div>
+
+  <dialog id="quiz" class="quiz" aria-labelledby="quiz-title">
+    <div class="quiz-inner">
+      <div class="quiz-head">
+        <h2 id="quiz-title" class="quiz-title">Spot the scam</h2>
+        <button id="quiz-close" class="quiz-close" type="button" aria-label="Close quiz">×</button>
+      </div>
+      <div id="quiz-body" class="quiz-body"></div>
+    </div>
+  </dialog>
 
   <footer class="site-footer wrap">
     <p>Bising uses simple rules, not AI, and can miss things. If in doubt, ask before you click.
