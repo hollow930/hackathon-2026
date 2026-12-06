@@ -127,7 +127,11 @@ PHONE_RE = re.compile(
     r"|\+60[- ]?\d{1,2}[- ]?\d{3,4}[- ]?\d{4}"           # +60 landline
     r")(?!\d)"
 )
-ACCOUNT_RE = re.compile(r"(?<![\d+])\d(?:[ -]?\d){9,15}(?!\d)")
+# 10-16 digits, optionally grouped by spaces or dashes. Must stand alone: digits
+# glued to letters, dashes, slashes or dots (parcel numbers like MY2026-000451,
+# case refs like BA/2026/000123, amounts like 1.234567890) are not accounts.
+ACCOUNT_RE = re.compile(r"(?<![\w+\-/.])\d(?:[ -]?\d){9,15}(?![\w\-/]|\.\d)")
+MYKAD_RE = re.compile(r"^\d{6}-\d{2}-\d{4}$")  # IC number, not a bank account
 
 
 def find_links(text: str) -> list[str]:
@@ -219,6 +223,8 @@ def extract(text: str) -> dict:
         s, e = m.span()
         if any(s < pe and ps < e for ps, pe in phone_spans):
             continue  # it's a phone number
+        if MYKAD_RE.match(m.group(0)):
+            continue  # it's an IC number
         if m.group(0) not in accounts:
             accounts.append(m.group(0))
     return {"phones": phones, "accounts": accounts, "links": find_links(text)}

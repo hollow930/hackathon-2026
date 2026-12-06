@@ -80,3 +80,10 @@ def test_missing_templates_fall_back_to_defaults(tmp_path, monkeypatch):
         replies_module.load_templates.cache_clear()
     assert ".apk" in out["en"] and "semakmule" in out["en"]
     assert all(out[lang] for lang in ("en", "ms", "zh"))
+
+
+@pytest.mark.skipif(not SAMPLES.exists(), reason="sample_data not merged yet")
+def test_android_sample_extracts_only_the_mule_account():
+    out = analyse_chat((SAMPLES / "family_chat_android.txt").read_text(encoding="utf-8-sig"))
+    accounts = [a for m in out["messages"] if m["level"] != "safe" for a in m["extracted"]["accounts"]]
+    assert accounts == ["0000 1111 2222"]

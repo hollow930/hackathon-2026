@@ -109,3 +109,22 @@ def test_analyse_chat_contract():
         assert set(m["replies"]) == {"en", "ms", "zh"}
         assert 0 <= m["score"] <= 100
     assert out["messages"][1]["level"] == "danger"
+
+
+@pytest.mark.parametrize("text", [
+    "Your parcel MY2026-000451 is on hold",
+    "Tracking: MY2026000451MY",
+    "Case ref PDRM/BA/2026/000123",
+    "My IC is 900101-14-5678",
+])
+def test_reference_numbers_are_not_accounts(text):
+    assert extract(text)["accounts"] == []
+
+
+@pytest.mark.parametrize("text,account", [
+    ("Maybank 0000 1111 2222.", "0000 1111 2222"),
+    ("Bank in to 5621-2345-6789, thanks", "5621-2345-6789"),
+    ("acc:1122334455667", "1122334455667"),
+])
+def test_standalone_accounts_still_extracted(text, account):
+    assert extract(text)["accounts"] == [account]
