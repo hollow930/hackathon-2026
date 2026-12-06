@@ -53,6 +53,10 @@ Younger relatives want to help, but:
   pay my rent first? RM800"*. Each message alone looks mild; together they're a classic
   "new number" scam. Bising links them, turns the money request red, and shows you the
   earlier message.
+- **Reads messages sent in quick pieces together.** Scammers split a request to slip past
+  checks: *"hi"* / *"mom"* / *"can you pay"* / *"500 rm"*. When one sender fires off pieces
+  within two minutes and nobody else replies, Bising reads them as one message and flags
+  every piece.
 - **Spots reused scam numbers.** If a phone number or bank account from a scam shows up
   again (*"my friend says call 012-000 8888 to join"*), that message is flagged and linked
   to the original scam.
@@ -76,13 +80,30 @@ Tuned for the scams Malaysian families actually see, in English, BM and 中文:
 
 ### How well it works
 
-*Catches **86%** of scams, with false alarms on **11%** of normal messages* (provisional,
-to be replaced by the result on `sample_data/labelled_fresh.json`, a fresh set written
-without looking at the rules; run `python -m detector.evaluate sample_data/labelled_fresh.json`).
-The rules were tuned on the set below, so its own score is flattering. Measured on [`sample_data/labelled_messages.json`](sample_data/labelled_messages.json):
-151 synthetic messages (76 scams across 20 types, 75 normal messages including 20 scam
-warnings and 20 tricky look-alikes such as *"parcel stuck at customs"* or *"bitcoin price
-dropped lol"*), some in wording the rules were not written for.
+We measured Bising honestly, and the result shows its limits.
+
+| Test set | Scams caught | False alarms on normal messages |
+|---|---|---|
+| **Fresh messages the rules have never seen** ([`labelled_fresh.json`](sample_data/labelled_fresh.json), 25 scams + 25 normal, written by a teammate without looking at the rules) | **5 of 25 (20%)** | **2 of 25 (8%)** |
+| Messages the rules were tuned on ([`labelled_messages.json`](sample_data/labelled_messages.json), 76 scams + 75 normal) | 76 of 76 (100%) | 0 of 75 (0%) |
+
+The second row is **not** a real accuracy figure: we improved the rules while looking at
+those exact messages, so of course they all pass. It is kept as a check that changes don't
+break anything.
+
+The first row is the honest one. Bising reliably catches the scam patterns it has rules
+for (the ones in our sample chat: fake parcel fees, LHDN refunds, PDRM / Macau scams,
+.apk files, "new number" requests, guaranteed-return investments). But a scam written in
+different words, or a type we haven't written rules for (zakat refunds, phone-line
+cut-offs, gambling tips, "your son is detained"), often gets through. Rules match phrases;
+they don't understand meaning.
+
+Run it yourself:
+
+```bash
+python -m detector.evaluate                                   # the tuned set
+python -m detector.evaluate sample_data/labelled_fresh.json   # the honest test
+```
 
 ## Run it locally
 
@@ -111,7 +132,8 @@ Sample chats live in [`sample_data/`](sample_data/):
 | `family_chat_android.txt` | ~320 messages, Android format, hidden scams in red, orange and yellow, including a "new number" scam split over several messages, a reused scam number, and a scam warning that should stay safe |
 | `family_chat_ios.txt` | ~60 messages, iOS format, 2 scams |
 | `clean_chat.txt` | ~75 harmless messages (tests for false alarms) |
-| `labelled_messages.json` | 151 single messages labelled `scam` / `safe` with a category, for measuring accuracy |
+| `labelled_messages.json` | 151 single messages labelled `scam` / `safe` with a category; the rules were tuned on these |
+| `labelled_fresh.json` | 50 single messages written without looking at the rules, for an honest accuracy check |
 
 ## Deployment (PythonAnywhere, free)
 
@@ -170,9 +192,11 @@ kept only as an alternative.
 
 ## Limitations
 
-- Detection is **rule-based** (keywords, link patterns, file types). It can miss new scam
-  wording and can sometimes flag harmless messages. Treat it as a second pair of eyes,
-  not a guarantee.
+- Detection is **rule-based** (keywords, link patterns, file types). On fresh messages it
+  caught only 20% of scams (see *How well it works*): it misses new scam wording and new
+  scam types, and can sometimes flag harmless messages. Treat it as a second pair of eyes
+  for the common scams, not a guarantee.
+- Pieces of a split-up message are only joined when nobody else replies in between.
 - It reads exported text only: it can't see images, voice notes or the contents of links.
 - Rules are tuned for Malaysian scams in English, Bahasa Melayu and Chinese.
 - Upload limit is 2 MB per chat.
