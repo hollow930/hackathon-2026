@@ -4,7 +4,7 @@
 > food photos, birthday wishes. Somewhere in that noise is the one message that empties
 > Ah Ma's bank account. Bising finds the signal.
 
-**Live demo:** _https://bising.onrender.com — placeholder, link coming soon_
+**Live demo:** https://hriday247.pythonanywhere.com
 
 ![Bising screenshot](docs/screenshot.png)
 <!-- Screenshot placeholder: add docs/screenshot.png once the UI is ready -->
@@ -62,7 +62,7 @@ pip install -r requirements.txt
 flask --app app run
 ```
 
-Open http://127.0.0.1:5000 and click **Try the sample chat**, or upload your own export
+Open http://127.0.0.1:5000 and click **Try a sample family chat**, or upload your own export
 (WhatsApp → group → ⋮ → More → Export chat → *Without media*).
 
 Sample chats live in [`sample_data/`](sample_data/):
@@ -72,6 +72,53 @@ Sample chats live in [`sample_data/`](sample_data/):
 | `family_chat_android.txt` | ~300 messages, Android format, 5 hidden scams |
 | `family_chat_ios.txt` | ~60 messages, iOS format, 2 scams |
 | `clean_chat.txt` | ~75 harmless messages (tests for false alarms) |
+
+## Deployment (PythonAnywhere, free)
+
+The live demo runs on a free [PythonAnywhere](https://www.pythonanywhere.com) account
+(no card needed). Render's free plan asked for payment, so `Procfile` / `render.yaml` are
+kept only as an alternative.
+
+**Update the live site after something is merged into `main`:**
+
+1. Log in to PythonAnywhere → **Consoles** → open a **Bash** console and run:
+   ```bash
+   cd ~/hackathon-2026 && git pull
+   source venv/bin/activate && pip install -r requirements.txt   # only if requirements.txt changed
+   ```
+2. **Web** tab → click the green **Reload** button.
+3. Check https://hriday247.pythonanywhere.com/analyse/sample returns JSON, then the home page.
+
+**Keep it running:** free sites stop after one month. On the **Web** tab, click
+**Run until 1 month from today** before the date shown (and before judging day).
+
+**Something broken?** **Web** tab → **Log files** → **Error log** (newest errors at the bottom).
+
+<details>
+<summary>First-time setup (already done, for reference)</summary>
+
+1. Bash console:
+   ```bash
+   git clone https://github.com/hollow930/hackathon-2026.git
+   cd hackathon-2026
+   python3.12 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+2. **Web** → **Add a new web app** → **Manual configuration** → **Python 3.12**.
+3. Set **Source code** and **Working directory** to `/home/hriday247/hackathon-2026`,
+   and **Virtualenv** to `/home/hriday247/hackathon-2026/venv`.
+4. Replace the **WSGI configuration file** contents with:
+   ```python
+   import sys
+   path = '/home/hriday247/hackathon-2026'
+   if path not in sys.path:
+       sys.path.insert(0, path)
+   from app import app as application
+   ```
+5. Save, then **Reload**.
+
+</details>
 
 ## Privacy
 
@@ -96,7 +143,7 @@ Sample chats live in [`sample_data/`](sample_data/):
 - **[Jinja](https://jinja.palletsprojects.com/)** and **[Werkzeug](https://werkzeug.palletsprojects.com/)**: templating and HTTP, installed with Flask
 - **[gunicorn](https://gunicorn.org/)**: production web server (MIT)
 - **[pytest](https://pytest.org/)**: testing (MIT)
-- **[Render](https://render.com/)**: hosting
+- **[PythonAnywhere](https://www.pythonanywhere.com/)**: hosting
 - **[Semak Mule](https://semakmule.rmp.gov.my)** (PDRM) and the **NSRC 997** hotline: the
   official help Bising points people to
 - **[Claude Code](https://claude.com/claude-code)** by Anthropic: AI coding assistant
