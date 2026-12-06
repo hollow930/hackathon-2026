@@ -25,9 +25,14 @@
     "zh": "这个信息一直催我们赶快行动，这是骗子常用的手法。我们慢慢来，先直接问银行或相关部门 😊"
   },
   "impersonation": {
-    "en": "Real police, banks and government offices won't ask for money or bank details through WhatsApp. Let's call their official number ourselves to check, and I'm happy to help 🙏",
-    "ms": "Polis, bank dan jabatan kerajaan yang sebenar tak akan minta duit atau maklumat bank melalui WhatsApp. Kita telefon nombor rasmi mereka sendiri untuk semak ya, saya boleh tolong 🙏",
-    "zh": "真正的警察、银行和政府部门不会通过WhatsApp要钱或银行资料。我们自己打官方电话去确认，我可以帮您 🙏"
+    "en": "This message may be someone pretending to be family on a \"new number\", or pretending to be the police, a bank or a government office. Let's call the person on the old number we already know, or the official number ourselves, before sending anything 🙏",
+    "ms": "Mesej ni mungkin dari orang yang menyamar sebagai ahli keluarga guna \"nombor baru\", atau menyamar sebagai polis, bank atau jabatan kerajaan. Kita telefon nombor lama yang kita tahu, atau nombor rasmi sendiri, sebelum hantar apa-apa ya 🙏",
+    "zh": "这个信息可能是有人假装家人用“新号码”联系，或假冒警察、银行或政府部门。我们先打以前就知道的旧号码，或自己打官方电话确认，再决定要不要给任何东西 🙏"
+  },
+  "linked_messages": {
+    "en": "This number also appears in a scam message in our chat, so please don't call, pay or save it yet. Let's check it on semakmule.rmp.gov.my together first 🙏",
+    "ms": "Nombor ni juga ada dalam mesej scam dalam group kita, jadi tolong jangan telefon, bayar atau simpan nombor ni dulu ya. Kita semak di semakmule.rmp.gov.my sama-sama dulu 🙏",
+    "zh": "这个号码也出现在群里的一条诈骗信息中，所以请先不要打电话、付钱或保存这个号码。我们先一起在 semakmule.rmp.gov.my 查一查 🙏"
   },
   "money_request": {
     "en": "Please don't transfer money or share any TAC, OTP or PIN from this message yet. Let's check the number on Semak Mule together first; if anything was already sent, we can call NSRC at 997 ❤️",
