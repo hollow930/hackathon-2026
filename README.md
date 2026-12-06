@@ -6,7 +6,7 @@
 
 **Live demo:** https://hriday247.pythonanywhere.com
 
-![Bising: 312 family messages, 9 need attention, with the colour key (6 very likely, 2 likely, 1 possible). The fake wedding-invitation .apk is open with why it was flagged, a kind reply in EN / BM / 中文, and Read aloud](docs/screenshot.png)
+![Bising: 312 family messages, 9 need attention, with the colour key (6 very likely, 2 likely, 1 possible). Grandma's Wedding_Invitation.apk is open with why it was flagged and a kind reply in EN / BM / 中文](docs/screenshot.png)
 
 ## The problem
 
