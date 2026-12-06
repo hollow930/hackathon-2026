@@ -268,6 +268,26 @@
       "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
     ]
   },
+  "linked_messages": {
+    "en": [
+      "Don't call, pay or save this number. It also appears in a scam message in this chat.",
+      "Check the number on Semak Mule (semakmule.rmp.gov.my) before doing anything.",
+      "Block the number and tell the family group so no one else replies to it.",
+      "Already sent money? Call NSRC 997 straight away (24 hours), then call your bank using the number on the back of your card."
+    ],
+    "ms": [
+      "Jangan telefon, bayar atau simpan nombor ini. Nombor ini juga ada dalam mesej scam dalam group ini.",
+      "Semak nombor itu di Semak Mule (semakmule.rmp.gov.my) sebelum buat apa-apa.",
+      "Sekat nombor itu dan beritahu group keluarga supaya orang lain tak balas.",
+      "Dah terhantar duit? Terus telefon NSRC 997 (24 jam), kemudian telefon bank melalui nombor di belakang kad."
+    ],
+    "zh": [
+      "不要打这个号码、不要付钱，也不要保存它。这个号码也出现在群里的一条诈骗信息中。",
+      "做任何事之前，先在 Semak Mule（semakmule.rmp.gov.my）查这个号码。",
+      "封锁这个号码，并告诉家庭群组，让其他人也不要回复。",
+      "如果已经转了钱，请马上拨打 NSRC 997（24小时），再拨打银行卡背面的电话联络银行。"
+    ]
+  },
   "generic": {
     "en": [
       "Don't reply, click or pay. Check with family or the official app first.",

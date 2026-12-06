@@ -46,15 +46,41 @@ Younger relatives want to help, but:
    messages, you guess *scam* or *safe*, and Bising explains each answer. It's a gentle way to teach the
    whole family the warning signs.
 
+### Reads the whole conversation, not one message at a time
+
+- **Connects scams spread over several messages.** A new number says *"Hi Grandma, it's me
+  Ben, using my friend's phone"*, and a few messages later the same number asks *"can help
+  pay my rent first? RM800"*. Each message alone looks mild; together they're a classic
+  "new number" scam. Bising links them, turns the money request red, and shows you the
+  earlier message.
+- **Spots reused scam numbers.** If a phone number or bank account from a scam shows up
+  again (*"my friend says call 012-000 8888 to join"*), that message is flagged and linked
+  to the original scam.
+- **Ignores scam warnings.** When family members warn each other (*"Hati-hati everyone,
+  there's a scam pretending to be Pos Laju… Don't click!"*), Bising recognises it as a
+  warning and leaves it grey instead of raising a false alarm.
+
 ### What it looks for
 
+Tuned for the scams Malaysian families actually see, in English, BM and 中文:
+
 - Lookalike, shortened, unknown and raw-IP links, punycode, risky domains (`.top`, `.xyz`, `.click` …)
-- `.apk` files or links (always treated as danger)
-- Urgency words in EN / BM / 中文 (*urgent*, *segera*, *akaun dibekukan*, 紧急 …)
-- Impersonation of PDRM, LHDN, Bank Negara, Pos Laju, banks, courts, and "Hi Ma, this is my new number"
+- `.apk` files or links (always treated as danger), e.g. fake wedding invitations
+- Urgency words (*urgent*, *segera*, *akaun dibekukan*, 紧急 …)
+- Impersonation of PDRM, LHDN, Bank Negara, Pos Laju, banks, courts (Macau scams), and of
+  family on a "new number"
 - Requests for money, TAC / OTP / PIN or deposits
-- Investment bait ("guaranteed returns"), prizes and scholarships with a "processing fee",
-  easy-money part-time jobs, fake account / parcel / subscription alerts, and threats
+- Investment and crypto/USDT bait ("guaranteed returns"), prizes, fake government aid and
+  scholarships with a "processing fee", customs or parcel fees, easy-money part-time jobs,
+  fake account / Touch 'n Go / subscription alerts, and threats
+
+### How well it works
+
+*Catches **X%** of scams, with false alarms on **Y%** of normal messages* (placeholder until
+the evaluation script runs). Measured on [`sample_data/labelled_messages.json`](sample_data/labelled_messages.json):
+151 synthetic messages (76 scams across 20 types, 75 normal messages including 20 scam
+warnings and 20 tricky look-alikes such as *"parcel stuck at customs"* or *"bitcoin price
+dropped lol"*), some in wording the rules were not written for.
 
 ## Run it locally
 
@@ -80,9 +106,10 @@ Sample chats live in [`sample_data/`](sample_data/):
 
 | File | What it is |
 |------|------------|
-| `family_chat_android.txt` | ~310 messages, Android format, 9 hidden scams (red, orange and yellow) |
+| `family_chat_android.txt` | ~320 messages, Android format, hidden scams in red, orange and yellow, including a "new number" scam split over several messages, a reused scam number, and a scam warning that should stay safe |
 | `family_chat_ios.txt` | ~60 messages, iOS format, 2 scams |
 | `clean_chat.txt` | ~75 harmless messages (tests for false alarms) |
+| `labelled_messages.json` | 151 single messages labelled `scam` / `safe` with a category, for measuring accuracy |
 
 ## Deployment (PythonAnywhere, free)
 

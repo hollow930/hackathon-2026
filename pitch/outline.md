@@ -45,12 +45,19 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 | 1:25 | Click the red `Wedding_Invitation.apk` message | "Here's Grandma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
 | 1:40 | Reply opens in **EN**; switch to **BM**, click **🔊 Read aloud** (let it play ~5 s), then **Copy** | "Now the hard part: telling Grandma without making her feel bad. Bising writes a gentle reply in English, Malay or Chinese, whichever she reads best, and can read it aloud for relatives who struggle with small text." |
 | 1:55 | Scroll to **Already clicked or paid?** | "And if she already tapped it? Step-by-step rescue: airplane mode, don't open banking apps, call the bank on the number on the back of your card, then NSRC 997." |
-| 2:10 | Click the red PDRM message → **Semak Mule** | "This one pretends to be PDRM and gives a 'safe account'. Bising pulls out the account number and one click checks it on PDRM's Semak Mule." |
-| 2:25 | Still on the sample results, click **🎯 Test yourself: spot the scam**, answer 2 of the 10 questions (~20 s) | "And to teach the family, a quick quiz: scam or safe? Each answer explains the warning sign." |
-| 2:40 | **Check another chat** → in **Or paste one suspicious message**, paste *"Hi Ma, this is Ben new number. My old phone broke already. Save this number ya"* → **Check message** | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
+| 2:05 | Click the red **"Grandma can help pay my rent first? RM800…"** message (15/11, from +60 11-0000 1234). Point at the reason that links it to the earlier **"it's me Ben, using my friend's phone"** message | "On its own, 'can you help pay my rent' could be anyone. But Bising reads the whole conversation, not one message at a time: an hour earlier this *new* number claimed to be Ben. 'New number', then money: that's the scam. And the real Ben replies right after: it wasn't him." |
+| 2:20 | Click the red PDRM message → **Semak Mule** | "This one pretends to be PDRM and gives a 'safe account'. One click checks the account on PDRM's Semak Mule." |
+| 2:30 | Click **🎯 Test yourself: spot the scam**, answer 2 of the 10 questions (~15 s) | "And to teach the family, a quick quiz: scam or safe? Each answer explains the warning sign." |
+| 2:45 | **Check another chat** → in **Or paste one suspicious message**, paste *"Hi Ma, this is Ben new number. My old phone broke already. Save this number ya"* → **Check message** | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
 
-> Demo tip: if the read-aloud voice is slow to start, skip it and say the line. Have the
-> paste message ready in your clipboard before you go on stage.
+> Demo tips: if the read-aloud voice is slow to start, skip it and say the line. Have the
+> paste message ready in your clipboard before you go on stage. If time is short, drop the
+> paste step, not the 2:05 linked-messages step: it's the strongest moment.
+>
+> Also worth pointing at if asked: Anne's *"Hati-hati everyone, there's a scam pretending to
+> be Pos Laju…"* (16/11) stays grey. Bising recognises a warning ABOUT a scam and doesn't
+> flag it. Aunt Sarah's *"call 012-000 8888 to join"* (27/11) is flagged because the same
+> number appeared in the investment scam the day before.
 
 ## 4. How it works (3:00 – 3:15)
 
@@ -59,7 +66,14 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 > files, urgency words in three languages (*segera*, *akaun dibekukan*, 紧急), pretending
 > to be PDRM, LHDN or Pos Laju, investment and job bait, and requests for money, TAC or
 > OTP. The signals add up to a probability, and each one comes with a human explanation.
+> Then it reads across messages: a 'new number' followed by a money request, or a phone
+> number that already appeared in a scam. And it leaves people's scam warnings alone.
 > Flask, Python, plain rules: fast, free and explainable."
+
+*(Slide: **"Catches X% of scams · false alarms on Y% of normal messages"**, tested on 151
+labelled synthetic messages in English, BM and Chinese (`sample_data/labelled_messages.json`).
+Placeholder: fill in X and Y once the test script has run. Say: "We tested it on 150
+messages it had never seen, including scam wording we didn't write rules for.")*
 
 ## 5. Privacy (3:15 – 3:25)
 
@@ -91,7 +105,8 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 | 7 | 1:22–1:35 | Click red APK message → reasons panel | Highlight the plain-language reason |
 | 8 | 1:35–1:50 | Toggle EN → BM → 中文 reply, play **🔊 Read aloud** in BM, click Copy | VO: "A kind reply, in her language, even read aloud." |
 | 9 | 1:50–2:02 | Scroll to **Already clicked or paid?** rescue steps | Caption: "Already tapped it? Here's what to do" |
-| 10 | 2:02–2:14 | Click PDRM message → extracted account → Semak Mule opens | Caption: "Check numbers on Semak Mule" |
+| 10 | 2:02–2:14 | Click the red "help pay my rent" message → show it's linked to the earlier "it's me Ben, using my friend's phone" message, then the real Ben's reply | VO: "It reads the whole conversation, not one message at a time." |
+| 10b | (optional) | Click PDRM message → extracted account → Semak Mule opens | Caption: "Check numbers on Semak Mule" |
 | 11 | 2:14–2:26 | **🎯 Test yourself: spot the scam** quiz: answer 2 of the 10 questions | VO: "Teach the whole family the warning signs." |
 | 12 | 2:26–2:40 | **Check another chat** → paste the "Hi Ma, this is Ben new number" message → **Check message** → yellow | VO: "One suspicious message? Just paste it." |
 | 13 | 2:40–2:48 | Upload `clean_chat.txt` → zero flags | VO: "Normal chats stay quiet: no false alarms." |
