@@ -36,6 +36,7 @@ def color_for(probability: int) -> str:
 
 def analyse_message(message: dict) -> dict:
     from .replies import build_replies
+    from .rescue import build_rescue_steps
     from .rules import score_message
 
     result = score_message(message)
@@ -56,6 +57,15 @@ def analyse_message(message: dict) -> dict:
         "reasons": reasons,
         "extracted": result["extracted"],
         "replies": build_replies(reasons),
+        "rescue_steps": build_rescue_steps(reasons),
+    }
+
+
+def _summary(messages: list[dict]) -> dict:
+    return {
+        "total_messages": len(messages),
+        "flagged_count": sum(1 for m in messages if m["level"] != "safe"),
+        "messages": messages,
     }
 
 
@@ -63,9 +73,17 @@ def analyse_chat(text: str) -> dict:
     """Parse a WhatsApp export and score every message."""
     from .parser import parse_chat
 
-    messages = [analyse_message(m) for m in parse_chat(text)]
-    return {
-        "total_messages": len(messages),
-        "flagged_count": sum(1 for m in messages if m["level"] != "safe"),
-        "messages": messages,
-    }
+    return _summary([analyse_message(m) for m in parse_chat(text)])
+
+
+PASTED_SENDER = "Pasted message"
+
+
+def analyse_text(text: str) -> dict:
+    """Check pasted text: a WhatsApp export snippet, or else one single message."""
+    from .parser import _finish, parse_chat
+
+    parsed = parse_chat(text)
+    if not parsed:
+        parsed = [_finish({"index": 0, "time": "", "sender": PASTED_SENDER, "text": text})]
+    return _summary([analyse_message(m) for m in parsed])

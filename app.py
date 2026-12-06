@@ -8,11 +8,12 @@ from pathlib import Path
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from detector import analyse_chat
+from detector import analyse_chat, analyse_text
 
 BASE_DIR = Path(__file__).resolve().parent
 SAMPLE_FILE = BASE_DIR / "sample_data" / "family_chat_android.txt"
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB
+MAX_PASTE_CHARS = 5000
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
@@ -40,6 +41,20 @@ def analyse():
     if not raw.strip():
         return error("The uploaded file is empty.", 400)
     return jsonify(analyse_chat(decode_upload(raw)))
+
+
+@app.post("/analyse/text")
+def analyse_pasted_text():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("text"), str):
+        return error('Send JSON like {"text": "the message"}.', 400)
+    text = body["text"].strip()  # in memory only, never saved or logged
+    if not text:
+        return error("Paste a message to check.", 400)
+    if len(text) > MAX_PASTE_CHARS:
+        return error(f"That's too long to paste. Keep it under {MAX_PASTE_CHARS:,} characters, "
+                     "or upload the chat export instead.", 413)
+    return jsonify(analyse_text(text))
 
 
 @app.get("/analyse/sample")
