@@ -31,6 +31,9 @@ click one to see plain-English reasons → copy a polite reply (EN / BM / 中文
 ## API contract (do not change without telling the team)
 POST /analyse  (multipart file field "chat", max 2 MB)
 GET  /analyse/sample  → same JSON, using sample_data/family_chat_android.txt
+POST /analyse/text    (JSON {"text": str}, max 5,000 characters) → same JSON. Pasted WhatsApp
+                      export lines are parsed as a chat; anything else is one message with
+                      sender "Pasted message" and time "".
 
 Response:
 {
@@ -48,7 +51,9 @@ Response:
       "level": "safe" | "watch" | "danger",
       "reasons": [ { "type": str, "evidence": str, "explanation": str } ],
       "extracted": { "phones": [str], "accounts": [str], "links": [str] },
-      "replies": { "en": str, "ms": str, "zh": str }
+      "replies": { "en": str, "ms": str, "zh": str },
+      "rescue_steps": { "en": [str], "ms": [str], "zh": [str] }   (what to do if already clicked
+                      or paid; from detector/rescue_steps.json; empty lists for safe messages)
     }
   ]
 }
