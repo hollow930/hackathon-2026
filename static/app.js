@@ -23,6 +23,7 @@
     threat:         { label: "Threat or blackmail", icon: "⚠️" },
     link_unknown:   { label: "Link to unknown website", icon: "🔗" },
     linked_messages: { label: "Part of a bigger scam", icon: "🧩" },
+    sounds_like_scam: { label: "Reads like a scam", icon: "🤖" }, // local model; evidence is always ""
   };
   // Scam probability colours (match the backend: red >= 80, orange 60-79, yellow 30-59).
   const TONES = {
@@ -88,6 +89,25 @@
     return [...new Set(m.linked)]
       .map((idx) => posByIndex.get(idx))
       .filter((p) => p !== undefined && p !== self);
+  }
+
+  /** Flagged messages grouped by links (union-find), so a scam split into pieces is one group. */
+  function scamGroups() {
+    const flagged = messages.map((m, i) => (m.level !== "safe" ? i : -1)).filter((i) => i !== -1);
+    const parent = new Map(flagged.map((i) => [i, i]));
+    const find = (i) => { while (parent.get(i) !== i) { parent.set(i, parent.get(parent.get(i))); i = parent.get(i); } return i; };
+    flagged.forEach((i) => {
+      linkedPositions(messages[i]).forEach((p) => {
+        if (parent.has(p)) parent.set(find(p), find(i));
+      });
+    });
+    const groups = new Map();
+    flagged.forEach((i) => {
+      const r = find(i);
+      if (!groups.has(r)) groups.set(r, []);
+      groups.get(r).push(i);
+    });
+    return [...groups.values()];
   }
 
   /** First n characters (not UTF-16 units, so emoji aren't cut in half), with an ellipsis if longer. */
@@ -494,17 +514,27 @@
     singleNote.textContent = isWarning
       ? "This looks like a warning about a scam, not a scam. Thanks for looking out for the family! 👍"
       : "✅ Looks fine, but if it asks for money or codes, check with the person by phone.";
-    countFlaggedLabel.textContent = result.flagged === 1 ? "needs attention" : "need attention";
-    countFlagged.closest(".counter").classList.toggle("all-clear", result.flagged === 0);
-    if (result.flagged === 0) countFlaggedLabel.textContent = "need attention. Looks clean 🎉";
-    quizBtn.hidden = !messages.some((m) => m.level !== "safe");
+    // One scam split into linked pieces counts once.
+    const groups = scamGroups();
+    const flaggedMsgs = groups.reduce((n, g) => n + g.length, 0);
+    const attention = messages.length ? groups.length : result.flagged;
+    let label = attention === 1 ? "needs attention" : "need attention";
+    if (attention === 0) label = "need attention. Looks clean 🎉";
+    else if (flaggedMsgs > attention) label += ` (${flaggedMsgs} messages)`;
+    countFlaggedLabel.textContent = label;
+    countFlagged.closest(".counter").classList.toggle("all-clear", attention === 0);
+    quizBtn.hidden = flaggedMsgs === 0;
     const legend = $("risk-legend");
     if (legend) {
+      // Each group takes the colour of its most likely piece.
       const counts = { red: 0, orange: 0, yellow: 0 };
-      messages.forEach((m) => { if (counts[m.color] !== undefined) counts[m.color] += 1; });
+      groups.forEach((g) => {
+        const top = g.reduce((a, p) => (messages[p].probability > messages[a].probability ? p : a), g[0]);
+        if (counts[messages[top].color] !== undefined) counts[messages[top].color] += 1;
+      });
       legend.innerHTML = Object.keys(TONES).map((c) =>
         `<span class="legend-item ${c}"><span class="legend-dot" aria-hidden="true"></span>${counts[c]} ${TONES[c].short}</span>`).join("");
-      legend.hidden = result.flagged === 0;
+      legend.hidden = attention === 0;
     }
 
     // The demo moment: show the raw noise briefly, then fade it away.
@@ -513,7 +543,7 @@
     setTimeout(() => {
       timeline.classList.add("revealed");
       countUp(countTotal, result.total, spread + 400);
-      countUp(countFlagged, result.flagged, spread + 400);
+      countUp(countFlagged, attention, spread + 400);
       setTimeout(() => {
         timeline.classList.add("settled");
         scrollToFirstFlagged();
