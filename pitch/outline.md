@@ -36,28 +36,32 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 
 > "So we built **Bising**: it finds the scam in the family group chat."
 
-## 3. Live demo (1:00 – 2:45)
+## 3. Live demo (1:00 – 3:00)
 
 | Time | Do | Say |
 |------|----|-----|
-| 1:00 | Show the home page | "Export the family chat from WhatsApp, *without media*, and drop it in." |
-| 1:10 | Upload `family_chat_android.txt` | "This is three weeks of a real-looking family group: 300 messages, English, BM, Manglish, Chinese." |
-| 1:20 | Results load: noise fades | "Watch the noise fade. Everything harmless goes grey. What's left is the signal: five messages." |
-| 1:35 | Click the `Jemputan_Kahwin.apk` message | "Here's Ah Ma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
-| 1:55 | Switch reply to **BM**, click **Copy** | "Now the hard part: telling Ah Ma without making her feel bad. Bising writes a gentle reply in English, BM or Chinese, the way a grandchild would say it." |
-| 2:10 | Click the Macau-scam message (PDRM) | "This one pretends to be PDRM and gives a 'safe account'. Bising pulls out the account number…" |
-| 2:20 | Click **Semak Mule** | "…and one click checks it on PDRM's official Semak Mule database." |
-| 2:35 | Point at the NSRC 997 banner | "And if someone already clicked or paid: call 997, the National Scam Response Centre, right away." |
+| 1:00 | Show the home page, click **Try a sample family chat** | "Export the family chat from WhatsApp, *without media*, and drop it in. Here's one: a month of a real-looking family group, 300+ messages in English, BM, Manglish and Chinese." |
+| 1:10 | Results load: noise fades. Point at the **colour key** under the counter | "Watch the noise fade. What's left is the signal, and each one gets a scam probability: yellow means be careful, orange is likely a scam, red is almost certain." |
+| 1:25 | Click the red `Jemputan_Kahwin.apk` message | "Here's Ah Ma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
+| 1:40 | Switch reply to **BM**, click **read aloud** (let it play ~5 s), then **Copy** | "Now the hard part: telling Ah Ma without making her feel bad. Bising writes a gentle reply in her language, and can read it aloud for relatives who struggle with small text." |
+| 1:55 | Scroll to **Already clicked or paid?** | "And if she already tapped it? Step-by-step rescue: airplane mode, don't open banking apps, call the bank on the number on the back of your card, then NSRC 997." |
+| 2:10 | Click the red PDRM message → **Semak Mule** | "This one pretends to be PDRM and gives a 'safe account'. Bising pulls out the account number and one click checks it on PDRM's Semak Mule." |
+| 2:25 | **Check another chat** → paste one message: *"Hi Ma, this is Ben new number. My old phone spoil already. Save this number ya"* | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
+| 2:40 | Open **Spot the scam**, answer 2 questions (~20 s) | "And to teach the family, a quick quiz: scam or safe? Each answer explains the warning sign." |
 
-## 4. How it works (2:45 – 3:10)
+> Demo tip: if the read-aloud voice is slow to start, skip it and say the line. Have the
+> paste message ready in your clipboard before you go on stage.
+
+## 4. How it works (3:00 – 3:15)
 
 > "No black box. Bising parses Android and iOS exports, then scores each message on
 > signals scammers can't avoid: lookalike and risky links like `.top` and `.xyz`, APK
 > files, urgency words in three languages (*segera*, *akaun dibekukan*, 紧急), pretending
-> to be PDRM, LHDN or Pos Laju, and requests for money, TAC or OTP. Each signal comes with
-> a human explanation. Flask, Python, plain rules: fast, free and explainable."
+> to be PDRM, LHDN or Pos Laju, investment and job bait, and requests for money, TAC or
+> OTP. The signals add up to a probability, and each one comes with a human explanation.
+> Flask, Python, plain rules: fast, free and explainable."
 
-## 5. Privacy (3:10 – 3:25)
+## 5. Privacy (3:15 – 3:25)
 
 > "Family chats are private. Bising processes the file in memory and throws it away:
 > nothing saved, nothing logged, no AI service sees it. Our demo data is 100% synthetic."
@@ -83,14 +87,16 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 | 3 | 0:25–0:40 | Title card: **Bising — find the scam in the family group chat** | Music up |
 | 4 | 0:40–0:55 | Screen capture: WhatsApp → Export chat → Without media | Caption: "Step 1: export the chat" |
 | 5 | 0:55–1:10 | Upload to Bising, loading state | Caption: "Step 2: upload" |
-| 6 | 1:10–1:30 | Noise fades; five flagged messages remain (slow, satisfying) | VO: "The noise fades. The signal stays." |
-| 7 | 1:30–1:50 | Click APK message → reasons panel | Highlight the plain-language reason |
-| 8 | 1:50–2:05 | Toggle EN → BM → 中文 reply, click Copy, paste into WhatsApp | VO: "A kind reply, in her language." |
-| 9 | 2:05–2:20 | Click PDRM message → extracted account → Semak Mule opens | Caption: "Check numbers on Semak Mule" |
-| 10 | 2:20–2:30 | NSRC 997 banner | Caption: "Already paid? Call 997" |
-| 11 | 2:30–2:45 | Upload `clean_chat.txt` → zero flags | VO: "Normal chats stay quiet: no false alarms on Pos Laju or bank talk." |
-| 12 | 2:45–2:55 | Privacy card: "Processed in memory. Never saved." | VO line on privacy |
-| 13 | 2:55–3:00 | End card: live URL, GitHub, team names | "Bising finds the signal." |
+| 6 | 1:10–1:22 | Noise fades; yellow, orange and red messages remain. Zoom on the colour key | VO: "The noise fades. The signal stays, coloured by how likely it's a scam." |
+| 7 | 1:22–1:35 | Click red APK message → reasons panel | Highlight the plain-language reason |
+| 8 | 1:35–1:50 | Toggle EN → BM → 中文 reply, play **read aloud**, click Copy | VO: "A kind reply, in her language, even read aloud." |
+| 9 | 1:50–2:02 | Scroll to **Already clicked or paid?** rescue steps | Caption: "Already tapped it? Here's what to do" |
+| 10 | 2:02–2:14 | Click PDRM message → extracted account → Semak Mule opens | Caption: "Check numbers on Semak Mule" |
+| 11 | 2:14–2:26 | Paste the "Hi Ma, this is Ben new number" message → yellow | VO: "One suspicious message? Just paste it." |
+| 12 | 2:26–2:40 | **Spot the scam** quiz: answer 2 questions | VO: "Teach the whole family the warning signs." |
+| 13 | 2:40–2:48 | Upload `clean_chat.txt` → zero flags | VO: "Normal chats stay quiet: no false alarms." |
+| 14 | 2:48–2:55 | Privacy card: "Processed in memory. Never saved." | VO line on privacy |
+| 15 | 2:55–3:00 | End card: live URL, GitHub, team names | "Bising finds the signal." |
 
 Recording tips: 1080p, browser zoom 125%, hide bookmarks bar, use only synthetic data,
 record VO separately and keep it under 2:50 so the end card has room.

@@ -24,25 +24,37 @@ Younger relatives want to help, but:
 
 ## What Bising does
 
-1. **Upload** a WhatsApp chat export (`.txt`, Android or iOS format).
-2. **The noise fades** — harmless messages go grey, risky ones are highlighted
-   as *watch* or *danger*.
+1. **Upload** a WhatsApp chat export (`.txt`, Android or iOS format), or **paste one
+   message** you're unsure about.
+2. **The noise fades.** Harmless messages go grey, and each risky one gets a
+   **scam probability** with a colour key:
+   - 🟡 **Yellow:** be careful, something looks off
+   - 🟠 **Orange:** likely a scam
+   - 🔴 **Red:** almost certainly a scam
 3. **Click a flagged message** to see plain-language reasons, e.g. "This file ends in
    .apk and can install a hidden app."
-4. **Copy a polite reply** in English, Bahasa Melayu or 中文 — written the way a
-   grandchild would gently warn an elder, without embarrassing anyone.
-5. **Check numbers** — extracted phone numbers and bank accounts link straight to
+4. **Copy a polite reply** in English, Bahasa Melayu or 中文, written the way a
+   grandchild would gently warn an elder without embarrassing anyone. Tap
+   **read aloud** to hear it, for relatives who find small text hard to read.
+5. **Check numbers.** Extracted phone numbers and bank accounts link straight to
    [Semak Mule](https://semakmule.rmp.gov.my) (PDRM's mule-account checker).
-6. **Already clicked or paid?** Bising reminds you to call the **NSRC hotline 997**
-   (24 hours) and your bank immediately.
+6. **Already clicked or paid?** Each scam type has its own **rescue steps** in all
+   three languages. For example, for an `.apk`: turn on airplane mode, don't open
+   banking apps, call the bank on the number on the back of your card, then
+   **NSRC 997** (24 hours).
+7. **"Spot the scam" quiz.** A short practice round: real-looking messages, you guess
+   *scam* or *safe*, and Bising explains each answer. It's a gentle way to teach the
+   whole family the warning signs.
 
 ### What it looks for
 
-- Lookalike, shortened and raw-IP links, punycode, risky domains (`.top`, `.xyz`, `.click` …)
+- Lookalike, shortened, unknown and raw-IP links, punycode, risky domains (`.top`, `.xyz`, `.click` …)
 - `.apk` files or links (always treated as danger)
 - Urgency words in EN / BM / 中文 (*urgent*, *segera*, *akaun dibekukan*, 紧急 …)
-- Impersonation of PDRM, LHDN, Bank Negara, Pos Laju, banks, courts
-- Requests for money, TAC / OTP / PIN, deposits or "guaranteed returns"
+- Impersonation of PDRM, LHDN, Bank Negara, Pos Laju, banks, courts, and "Hi Ma, this is my new number"
+- Requests for money, TAC / OTP / PIN or deposits
+- Investment bait ("guaranteed returns"), prizes and scholarships with a "processing fee",
+  easy-money part-time jobs, fake account / parcel / subscription alerts, and threats
 
 ## Run it locally
 
@@ -68,7 +80,7 @@ Sample chats live in [`sample_data/`](sample_data/):
 
 | File | What it is |
 |------|------------|
-| `family_chat_android.txt` | ~300 messages, Android format, 5 hidden scams |
+| `family_chat_android.txt` | ~310 messages, Android format, 9 hidden scams (red, orange and yellow) |
 | `family_chat_ios.txt` | ~60 messages, iOS format, 2 scams |
 | `clean_chat.txt` | ~75 harmless messages (tests for false alarms) |
 

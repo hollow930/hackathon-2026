@@ -1,0 +1,288 @@
+{
+  "apk": {
+    "en": [
+      "Turn on airplane mode now. This cuts the scammer off from your phone.",
+      "Don't open any bank or e-wallet app on this phone.",
+      "Use another phone to call your bank, using the number on the back of your card. Ask them to block your card and online banking.",
+      "Take the phone to a trusted shop or family member to remove the app or reset the phone.",
+      "Lost money? Call NSRC 997 straight away (24 hours). The sooner you call, the more can be saved."
+    ],
+    "ms": [
+      "Hidupkan mod kapal terbang sekarang. Ini putuskan sambungan penipu ke telefon.",
+      "Jangan buka apa-apa app bank atau e-dompet dalam telefon ini.",
+      "Guna telefon lain untuk hubungi bank melalui nombor di belakang kad. Minta mereka sekat kad dan perbankan dalam talian.",
+      "Bawa telefon ke kedai yang dipercayai atau kepada ahli keluarga untuk buang app itu atau set semula telefon.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam). Lagi cepat telefon, lagi banyak boleh diselamatkan."
+    ],
+    "zh": [
+      "马上开启飞行模式，切断骗子和手机的联系。",
+      "不要在这部手机上打开任何银行或电子钱包App。",
+      "用另一部手机，拨打银行卡背面的电话，要求银行冻结您的卡和网上银行。",
+      "把手机交给可信的店家或家人，删除那个App或重置手机。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。越早打电话，越有机会追回。"
+    ]
+  },
+  "link_lookalike": {
+    "en": [
+      "Close the page and don't type anything more into it.",
+      "If you typed a password, change it now in the official app, not through any link.",
+      "If you gave an OTP, TAC or PIN, call your bank now using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Tutup laman itu dan jangan taip apa-apa lagi.",
+      "Kalau dah masukkan kata laluan, tukar sekarang dalam app rasmi, bukan melalui pautan.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "关掉这个网页，不要再输入任何资料。",
+      "如果输入过密码，请马上在官方App里更改，不要通过任何链接。",
+      "如果给过 OTP、TAC 或 PIN，请马上拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "link_shortener": {
+    "en": [
+      "Close the page and don't type anything more into it.",
+      "If you typed a password, change it now in the official app, not through any link.",
+      "If you gave an OTP, TAC or PIN, call your bank now using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Tutup laman itu dan jangan taip apa-apa lagi.",
+      "Kalau dah masukkan kata laluan, tukar sekarang dalam app rasmi, bukan melalui pautan.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "关掉这个网页，不要再输入任何资料。",
+      "如果输入过密码，请马上在官方App里更改，不要通过任何链接。",
+      "如果给过 OTP、TAC 或 PIN，请马上拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "link_risky_tld": {
+    "en": [
+      "Close the page and don't type anything more into it.",
+      "If you typed a password, change it now in the official app, not through any link.",
+      "If you gave an OTP, TAC or PIN, call your bank now using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Tutup laman itu dan jangan taip apa-apa lagi.",
+      "Kalau dah masukkan kata laluan, tukar sekarang dalam app rasmi, bukan melalui pautan.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "关掉这个网页，不要再输入任何资料。",
+      "如果输入过密码，请马上在官方App里更改，不要通过任何链接。",
+      "如果给过 OTP、TAC 或 PIN，请马上拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "link_unknown": {
+    "en": [
+      "Close the page and don't type anything more into it.",
+      "If you typed a password, change it now in the official app, not through any link.",
+      "If you gave an OTP, TAC or PIN, call your bank now using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Tutup laman itu dan jangan taip apa-apa lagi.",
+      "Kalau dah masukkan kata laluan, tukar sekarang dalam app rasmi, bukan melalui pautan.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "关掉这个网页，不要再输入任何资料。",
+      "如果输入过密码，请马上在官方App里更改，不要通过任何链接。",
+      "如果给过 OTP、TAC 或 PIN，请马上拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "account_alert": {
+    "en": [
+      "Don't use the link or phone number in the message.",
+      "Check your account only in the official app, or call the number on the back of your card.",
+      "If you typed a password, change it now in the official app.",
+      "If you gave an OTP, TAC or PIN, call your bank now to freeze your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Jangan guna pautan atau nombor telefon dalam mesej itu.",
+      "Semak akaun hanya dalam app rasmi, atau telefon nombor di belakang kad.",
+      "Kalau dah masukkan kata laluan, tukar sekarang dalam app rasmi.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank untuk bekukan kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "不要使用信息里的链接或电话号码。",
+      "只在官方App查户口，或拨打银行卡背面的电话。",
+      "如果输入过密码，请马上在官方App里更改。",
+      "如果给过 OTP、TAC 或 PIN，请马上联络银行冻结银行卡。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "money_request": {
+    "en": [
+      "Lost money? Call NSRC 997 straight away (24 hours). The sooner you call, the more can be saved.",
+      "Call your bank using the number on the back of your card and tell them about the transfer.",
+      "Don't send any more money, even if they promise to pay it back.",
+      "Keep screenshots of the messages and the payment receipt. Don't delete the chat."
+    ],
+    "ms": [
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam). Lagi cepat telefon, lagi banyak boleh diselamatkan.",
+      "Telefon bank melalui nombor di belakang kad dan beritahu tentang pemindahan wang itu.",
+      "Jangan hantar duit lagi, walaupun mereka janji nak bayar balik.",
+      "Simpan tangkapan skrin mesej dan resit bayaran. Jangan padam perbualan."
+    ],
+    "zh": [
+      "如果已经转了钱，请马上拨打 NSRC 997（24小时）。越早打电话，越有机会追回。",
+      "拨打银行卡背面的电话，告诉银行这笔转账。",
+      "不要再转任何钱，就算对方说会还钱也一样。",
+      "保留信息截图和付款收据，不要删除聊天记录。"
+    ]
+  },
+  "investment": {
+    "en": [
+      "Stop paying. \"Withdrawal\", \"tax\" or \"release\" fees are just the next part of the scam.",
+      "Lost money? Call NSRC 997 straight away (24 hours).",
+      "Call your bank using the number on the back of your card and tell them about the payments.",
+      "Keep screenshots of the group, the messages and every receipt. Don't leave or delete the group yet."
+    ],
+    "ms": [
+      "Berhenti bayar. Yuran \"pengeluaran\", \"cukai\" atau \"pelepasan\" cuma langkah seterusnya penipuan.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam).",
+      "Telefon bank melalui nombor di belakang kad dan beritahu tentang bayaran itu.",
+      "Simpan tangkapan skrin kumpulan, mesej dan semua resit. Jangan keluar atau padam kumpulan dulu."
+    ],
+    "zh": [
+      "马上停止付款。所谓的“提现费”、“税费”或“解冻费”只是骗局的下一步。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。",
+      "拨打银行卡背面的电话，告诉银行这些付款。",
+      "保留群组、信息和所有收据的截图。先不要退群或删除群组。"
+    ]
+  },
+  "prize_offer": {
+    "en": [
+      "Don't pay any fee to \"claim\" a prize. Real prizes never ask for money.",
+      "Don't send your IC, bank details or any OTP, TAC or PIN.",
+      "If you already gave an OTP, TAC or PIN, call your bank now using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Jangan bayar apa-apa yuran untuk \"tuntut\" hadiah. Hadiah sebenar tak pernah minta duit.",
+      "Jangan hantar IC, maklumat bank atau apa-apa OTP, TAC atau PIN.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "不要为了“领奖”付任何费用。真正的奖品从来不会要钱。",
+      "不要发送身份证、银行资料或任何 OTP、TAC、PIN。",
+      "如果已经给了 OTP、TAC 或 PIN，请马上拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "job_offer": {
+    "en": [
+      "Don't pay any registration or training fee.",
+      "Never let anyone use your bank account or card, even for \"just one transfer\". That can get you in trouble with the police.",
+      "If you shared bank details, call your bank using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Jangan bayar apa-apa yuran pendaftaran atau latihan.",
+      "Jangan benarkan sesiapa guna akaun bank atau kad, walaupun \"sekali pindah sahaja\". Itu boleh jadi kes polis.",
+      "Kalau dah kongsi maklumat bank, telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "不要付任何注册费或培训费。",
+      "绝对不要让别人使用您的银行户口或银行卡，就算说“只转一次”也不行，这可能会惹上警察案件。",
+      "如果已经给了银行资料，请拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "impersonation": {
+    "en": [
+      "Stop and check first: call the person on their OLD number, or ask another family member.",
+      "Police, LHDN and banks never ask you to move money to a \"safe account\". Hang up and don't reply.",
+      "Don't send money to a new number until you've heard their voice on a call.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Berhenti dan semak dulu: telefon orang itu di nombor LAMA mereka, atau tanya ahli keluarga lain.",
+      "Polis, LHDN dan bank tak pernah suruh pindah duit ke \"akaun selamat\". Letak telefon dan jangan balas.",
+      "Jangan hantar duit ke nombor baru sebelum dengar suara mereka dalam panggilan.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "先停下来确认：打对方的旧号码，或问问其他家人。",
+      "警察、税务局（LHDN）和银行从来不会叫您把钱转到“安全户口”。请挂断电话，不要回复。",
+      "没有在电话里亲耳听到对方声音之前，不要转钱到新号码。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "threat": {
+    "en": [
+      "Don't pay. Paying usually leads to more demands.",
+      "Keep screenshots of every message. Don't delete the chat.",
+      "Report it at the nearest police station, and bring a family member with you.",
+      "Block the sender after you've saved the evidence.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Jangan bayar. Bayar biasanya hanya buat mereka minta lebih.",
+      "Simpan tangkapan skrin semua mesej. Jangan padam perbualan.",
+      "Buat laporan di balai polis terdekat, dan bawa ahli keluarga bersama.",
+      "Sekat penghantar selepas simpan bukti.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "不要付钱。付了通常只会被继续勒索。",
+      "把所有信息截图保存，不要删除聊天记录。",
+      "到最近的警察局报案，可以请家人陪同。",
+      "保存证据后，再封锁对方。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "urgency": {
+    "en": [
+      "Slow down. Real banks and offices always give you time to check.",
+      "Ask a family member before doing anything the message says.",
+      "If you gave an OTP, TAC or PIN, call your bank now using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Bertenang dulu. Bank dan pejabat sebenar sentiasa beri masa untuk semak.",
+      "Tanya ahli keluarga sebelum ikut apa-apa arahan dalam mesej itu.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "先冷静下来。真正的银行和机构一定会给您时间确认。",
+      "照信息做任何事之前，先问问家人。",
+      "如果给过 OTP、TAC 或 PIN，请马上拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  },
+  "generic": {
+    "en": [
+      "Don't reply, click or pay. Check with family or the official app first.",
+      "If you gave an OTP, TAC or PIN, call your bank now using the number on the back of your card.",
+      "Lost money? Call NSRC 997 straight away (24 hours)."
+    ],
+    "ms": [
+      "Jangan balas, tekan atau bayar. Semak dengan keluarga atau app rasmi dulu.",
+      "Kalau dah beri OTP, TAC atau PIN, segera telefon bank melalui nombor di belakang kad.",
+      "Dah hilang duit? Terus telefon NSRC 997 (24 jam)."
+    ],
+    "zh": [
+      "不要回复、点击或付款。先和家人确认，或在官方App查询。",
+      "如果给过 OTP、TAC 或 PIN，请马上拨打银行卡背面的电话联络银行。",
+      "如果已经损失钱，请马上拨打 NSRC 997（24小时）。"
+    ]
+  }
+}
