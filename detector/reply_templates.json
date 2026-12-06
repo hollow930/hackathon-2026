@@ -34,6 +34,36 @@
     "ms": "Tolong jangan pindahkan duit atau kongsi TAC, OTP atau PIN dari mesej ni dulu ya. Kita semak nombor tu di Semak Mule sama-sama; kalau dah terhantar, kita telefon NSRC 997 ❤️",
     "zh": "请先不要转账，也不要给任何TAC、OTP或密码。我们先一起在 Semak Mule 查这个号码；如果已经转了钱，我们马上打 NSRC 997 ❤️"
   },
+  "investment": {
+    "en": "Thanks for sharing! Real investments can never promise guaranteed or very high profits, so this is very likely a scam. Let's not join or send any money, and I'm happy to check it together 🙏",
+    "ms": "Terima kasih kongsi! Pelaburan sebenar tak boleh janji untung terjamin atau tinggi sangat, jadi ni besar kemungkinan scam. Jangan join atau hantar duit dulu ya, kita semak sama-sama 🙏",
+    "zh": "谢谢分享！真正的投资不可能保证赚钱或赚这么多，所以这很可能是骗局。我们先不要加入，也不要汇钱，我陪您一起查一查 🙏"
+  },
+  "prize_offer": {
+    "en": "Thanks for sharing! Prizes or deals that look too good to be true are a common way scammers ask for fees or bank details. Let's not reply or pay anything for now 😊",
+    "ms": "Terima kasih kongsi! Hadiah atau tawaran yang terlalu bagus selalunya cara scammer minta bayaran atau maklumat bank. Jangan balas atau bayar apa-apa dulu ya 😊",
+    "zh": "谢谢分享！好得不像真的奖品或优惠，常常是骗子用来骗手续费或银行资料的。我们先不要回复，也不要付任何钱 😊"
+  },
+  "job_offer": {
+    "en": "Thanks for sharing! Jobs that promise easy money for little work often ask for a fee or use your bank account for scams. Let's not reply or share any details for now 🙏",
+    "ms": "Terima kasih kongsi! Kerja yang janji duit senang untuk kerja sikit selalunya minta yuran atau guna akaun bank kita untuk scam. Jangan balas atau beri maklumat dulu ya 🙏",
+    "zh": "谢谢分享！说做很少工作就能轻松赚钱的工作，常常会要手续费，或利用我们的银行户口去骗人。我们先不要回复，也不要给任何资料 🙏"
+  },
+  "account_alert": {
+    "en": "Thanks for forwarding this! Scary account or parcel alerts are a common scam trick, so let's not use the link or number in the message. We can check together in the official app or by calling the bank's number on the card 😊",
+    "ms": "Terima kasih forward! Amaran akaun atau parcel yang menakutkan ni taktik biasa scammer, jadi jangan guna pautan atau nombor dalam mesej ni ya. Kita semak sama-sama dalam app rasmi atau telefon nombor bank di belakang kad 😊",
+    "zh": "谢谢转发！吓人的户口或包裹通知是骗子常用的手法，所以我们不要用信息里的链接或电话。我们一起在官方App查，或打银行卡背后的电话确认 😊"
+  },
+  "threat": {
+    "en": "Don't worry, you're not in trouble, and please don't pay anything. Let's keep these messages and report them to the police together; I'm here to help ❤️",
+    "ms": "Jangan risau, tak ada buat salah apa-apa pun, dan tolong jangan bayar apa-apa ya. Kita simpan mesej ni dan buat laporan polis sama-sama; saya ada untuk tolong ❤️",
+    "zh": "别担心，您没有做错任何事，请不要付任何钱。我们把这些信息留着，一起去报警，我会陪着您 ❤️"
+  },
+  "link_unknown": {
+    "en": "Thanks for sharing! I'm not sure where this link really goes, so let's not tap it until we've checked it together 😊",
+    "ms": "Terima kasih kongsi! Saya tak pasti pautan ni pergi ke mana, jadi jangan tekan dulu sampai kita semak sama-sama ya 😊",
+    "zh": "谢谢分享！我不确定这个链接会去哪里，所以我们先别点，等一起查清楚再说 😊"
+  },
   "generic": {
     "en": "Thanks for sharing! This message has a few signs that it might be a scam, so let's not click or reply to it for now. I'll help check it 😊",
     "ms": "Terima kasih kongsi! Mesej ni ada beberapa tanda macam scam, jadi jangan tekan atau balas dulu ya. Nanti saya tolong semak 😊",
