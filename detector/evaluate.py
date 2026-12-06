@@ -7,6 +7,9 @@
 The rules were tuned using labelled_messages.json, so its score is flattering.
 For an honest number, measure a fresh file the rules have never seen.
 
+The local model (detector/model.py) is always retrained WITHOUT the file being
+measured, so it is never tested on messages it learned from.
+
 A scam is "caught" when Bising flags it (yellow, orange or red). A safe message
 is a "false alarm" when Bising flags it. Each message is checked on its own,
 like pasting it into the "paste one message" box.
@@ -17,6 +20,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import analyse_message
+from . import model as model_module
 
 LABELLED_FILE = Path(__file__).resolve().parent.parent / "sample_data" / "labelled_messages.json"
 
@@ -26,7 +30,16 @@ def load_labelled(path: Path = LABELLED_FILE) -> list[dict]:
     return [i for i in items if i.get("label") in ("scam", "safe") and isinstance(i.get("text"), str)]
 
 
-def evaluate(items: list[dict]) -> dict:
+def evaluate(items: list[dict], measured_file: str | None = None) -> dict:
+    """Score `items`. The model is trained without `measured_file` (a file name in sample_data)."""
+    model_module.set_excluded((measured_file,) if measured_file else ())
+    try:
+        return _evaluate(items)
+    finally:
+        model_module.set_excluded(())
+
+
+def _evaluate(items: list[dict]) -> dict:
     caught = missed = false_alarms = quiet = 0
     mistakes = []
     per_category = defaultdict(lambda: [0, 0])  # category -> [right, total]
@@ -62,7 +75,7 @@ def evaluate(items: list[dict]) -> dict:
 def main(argv: list[str]) -> None:
     files = [a for a in argv if not a.startswith("--")]
     path = Path(files[0]) if files else LABELLED_FILE
-    r = evaluate(load_labelled(path))
+    r = evaluate(load_labelled(path), measured_file=path.name)
     print(f"File: {path.name}")
     print(f"Labelled messages: {r['scams']} scams, {r['safe']} safe")
     print(f"Catches {r['caught']} of {r['scams']} scams ({r['catch_rate']}%)")

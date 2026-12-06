@@ -19,6 +19,8 @@ def test_clear_scam_is_danger():
     assert r["score"] >= 60
     assert {"impersonation", "urgency", "money_request", "link_lookalike", "link_risky_tld"} <= types(r)
     for reason in r["reasons"]:
+        if reason["type"] == "sounds_like_scam":
+            continue  # the local model's reason has no single phrase to highlight
         assert reason["evidence"] and reason["evidence"] in r["text"]
         assert reason["explanation"].endswith(".")
     assert all(r["replies"][lang] for lang in ("en", "ms", "zh"))

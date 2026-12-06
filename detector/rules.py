@@ -41,6 +41,11 @@ EXTRA_REPEAT = 10           # a reason type matched by two or more different phr
 CREDENTIAL_ASK = 15         # asks for OTP / TAC / PIN / passwords / banking details
 ALERT_WITH_LINK = 10        # "verify your account" + a link or phone number to do it at
 APK_MIN_SCORE = 80
+# The local model (detector/model.py): only when it is fairly sure, and never to red on its own.
+MODEL_THRESHOLD = 0.7       # probability above which the wording "reads like a scam"
+MODEL_ONLY_MIN = 30         # rules found little: lift to yellow, 30-45 depending on how sure
+MODEL_ONLY_MAX = 45
+MODEL_AGREES = 10           # rules already flagged it: a small extra nudge
 WARNING_MAX_SCORE = 20     # a message warning OTHERS about a scam stays "safe"
 
 LINK_TYPES = ("link_lookalike", "link_risky_tld", "link_shortener", "link_unknown")
@@ -473,6 +478,7 @@ EXPLANATIONS = {
     "urgency": "It tries to rush you into acting quickly, a common pressure trick used by scammers.",
     "family": "It claims to be a family member on a new number, a common trick before asking for money; call their old number to check.",
     "romance": "It tells a sad or exciting story from a stranger far away, then asks for fees; this is how romance and \"overseas friend\" scams work.",
+    "sounds_like_scam": "The way it is written reads like scam messages we have seen before, even though it doesn't use the usual scam words. Check with the person another way before doing anything.",
     "official": "It mentions \"{e}\"; scammers often pretend to be official bodies, banks or couriers to seem trustworthy.",
     "money_ask": "It asks you to send money or pay a fee; check with the person by phone before paying anything.",
     "money_word": "It asks for money or secret banking details; real banks and government offices never ask for these over chat.",
@@ -499,8 +505,10 @@ def _all(regex, text):
     return seen
 
 
-def score_message(message: dict) -> dict:
-    """Score one parsed message. Returns {score, reasons, extracted}."""
+def score_message(message: dict, use_model: bool = True) -> dict:
+    """Score one parsed message. Returns {score, reasons, extracted, ...}.
+
+    use_model=False scores with the rules alone (used to pick everyday training messages)."""
     raw = message.get("text", "")
     extracted = extract(raw)
     text = clean_text(raw)  # phrase matching only
@@ -612,6 +620,17 @@ def score_message(message: dict) -> dict:
         score = min(score, WARNING_MAX_SCORE)
 
     reasons = sorted(found.values(), key=lambda r: -weight[r["type"]])
+
+    from .model import scam_probability  # imported here: model.py uses clean_text from this file
+    model_p = scam_probability(raw) if use_model else 0.0
+    if not warning and model_p >= MODEL_THRESHOLD:
+        if score < MODEL_ONLY_MIN:
+            sure = (model_p - MODEL_THRESHOLD) / (1 - MODEL_THRESHOLD)
+            score = max(score, round(MODEL_ONLY_MIN + sure * (MODEL_ONLY_MAX - MODEL_ONLY_MIN)))
+        else:
+            score = min(100, score + MODEL_AGREES)
+        reasons.append({"type": "sounds_like_scam", "evidence": "",
+                        "explanation": EXPLANATIONS["sounds_like_scam"]})
     return {
         "score": score,
         "reasons": reasons,
@@ -620,6 +639,7 @@ def score_message(message: dict) -> dict:
         # used by detector.conversation to link messages; not part of the API
         "family_claim": bool(family),
         "money_ask": bool(asks or creds),
+        "model_probability": round(model_p, 3),
     }
 
 

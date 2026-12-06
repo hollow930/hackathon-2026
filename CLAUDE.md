@@ -11,7 +11,8 @@ click one to see plain-English reasons → copy a polite reply (EN / BM / 中文
 - Python 3 + Flask, Jinja templates, vanilla JS/CSS (no build step)
 - Dependencies installed in a local `venv/` (git-ignored)
 - No database. Deploy on Render with gunicorn (`gunicorn app:app`)
-- Rule-based detection (no paid AI API needed)
+- Rule-based detection plus a small local model (detector/model.py, plain Python, trained on
+  sample_data at startup). No paid AI API, no extra libraries, nothing sent anywhere.
 
 ## Privacy
 - Uploaded chats are processed in memory and NEVER saved to disk or logged.
@@ -21,6 +22,9 @@ click one to see plain-English reasons → copy a polite reply (EN / BM / 中文
 - `app.py` — Flask app (named `app`)
 - `detector/parser.py` — WhatsApp export parser (Android + iOS formats)
 - `detector/rules.py` — detection signals and scoring
+- `detector/model.py` — small local model ("reads like a scam"), plain Python, trained at startup
+- `detector/conversation.py` — links messages across the chat (new number + money, bursts, reused numbers)
+- `detector/evaluate.py` — `python -m detector.evaluate [file]` measures accuracy on labelled messages
 - `detector/replies.py` — builds EN/BM/中文 replies from templates
 - `detector/reply_templates.json` — reply text per reason type
 - `templates/`, `static/` — frontend
@@ -65,8 +69,10 @@ Response:
 Levels: danger >= 60, watch 30–59, safe < 30.
 Colours: red >= 80 (very likely scam), orange 60–79 (likely), yellow 30–59 (possible), none < 30.
 Reason types: link_lookalike, link_shortener, link_risky_tld, link_unknown, apk, urgency, impersonation,
-money_request, investment, prize_offer, job_offer, account_alert, threat, linked_messages
-(linked_messages = part of a scam spread over several messages; detector/conversation.py).
+money_request, investment, prize_offer, job_offer, account_alert, threat, linked_messages, sounds_like_scam
+(linked_messages = part of a scam spread over several messages; detector/conversation.py.
+sounds_like_scam = the local model thinks the wording reads like a scam; its evidence is "".
+On its own it lifts a message to yellow at most, never orange or red.)
 
 ## Detection signals
 - Lookalike / shortened links, raw IP links, punycode (xn--), risky TLDs (.top .xyz .click .icu .shop .live)
