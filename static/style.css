@@ -195,6 +195,7 @@ button { font: inherit; }
 .counter .flag-count { color: var(--danger); }
 .counter.all-clear .flag-count { color: var(--brand); }
 .counter .dot { margin: 0 6px; color: var(--muted); }
+.back-btn { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 6px 16px; font-size: .9rem; }
 .results-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .risk-legend { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
 .legend-item {
