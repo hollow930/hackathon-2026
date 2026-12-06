@@ -34,7 +34,7 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 > who *could* spot it don't read every message, don't always know *why* it's dangerous,
 > and don't want to embarrass Grandma in front of everyone."
 
-> "So we built **Bising**: it finds the scam in the family group chat."
+> "So we built **Bising**: it spots the scam in any group chat, starting with the one that matters most, the family group."
 
 ## 3. Live demo (1:00 – 3:00)
 
@@ -107,7 +107,7 @@ sample_data/labelled_holdout.json`; same numbers as the README.)*
 |---|------|------|-----------------|
 | 1 | 0:00–0:10 | Close-up phone: family group, Grandma sends `Wedding_Invitation.apk` | VO: "Grandma just forwarded a wedding invitation." |
 | 2 | 0:10–0:25 | Fast scroll through hundreds of messages (flowers, food, emojis) | VO: "It's hidden in 300 messages of family noise." |
-| 3 | 0:25–0:40 | Title card: **Bising — find the scam in the family group chat** | Music up |
+| 3 | 0:25–0:40 | Title card: **Bising — spot the scam in any group chat** | Music up |
 | 4 | 0:40–0:55 | Screen capture: WhatsApp → Export chat → Without media | Caption: "Step 1: export the chat" |
 | 5 | 0:55–1:10 | Upload to Bising, loading state | Caption: "Step 2: upload" |
 | 6 | 1:10–1:22 | Noise fades; yellow, orange and red messages remain. Zoom on the colour key | VO: "The noise fades. The signal stays, coloured by how likely it's a scam." |

@@ -1,4 +1,4 @@
-"""Bising: find the scam in the family group chat.
+"""Bising: spot the scam in any group chat.
 
 Privacy: uploaded chats are read into memory, analysed and discarded. Nothing
 is written to disk and message text is never logged.

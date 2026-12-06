@@ -855,7 +855,7 @@
       ? escapeHtml((top && (top.explanation || reasonInfo(top.type).label)) || "This message has warning signs of a scam.")
       : m.warning
         ? "This is a warning about a scam, not a scam. Messages like this help keep the family safe."
-        : "This is everyday family chat.";
+        : "This is everyday chat.";
     const last = quiz.i === quiz.items.length - 1;
 
     quizBody.querySelector("#quiz-result").innerHTML = `
@@ -869,7 +869,7 @@
   function renderQuizEnd() {
     const n = quiz.items.length;
     const x = quiz.correct;
-    const cheer = x === n ? "Perfect! You'd catch these scams in the family chat. 🎉"
+    const cheer = x === n ? "Perfect! You'd catch these scams in any chat. 🎉"
       : x >= n / 2 ? "Well done. Remember: links, app files and money requests deserve a second look."
       : "Scams can look very real. When in doubt, ask family before you click or pay.";
     quizBody.innerHTML = `

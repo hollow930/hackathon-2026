@@ -1,4 +1,4 @@
-# Bising — find the scam in the family group chat
+# Bising — spot the scam in any group chat
 
 > *Bising* (Malay: "noisy"). Family WhatsApp groups are full of noise: good-morning flowers,
 > food photos, birthday wishes. Somewhere in that noise is the one message that empties
@@ -10,7 +10,8 @@
 
 ## The problem
 
-Scammers in Malaysia increasingly target older people through the family group chat:
+Scammers in Malaysia target people through the group chats they trust most, and hit older
+people hardest in the family group chat:
 fake wedding invitations that are really `.apk` malware, Pos Laju "unpaid fee" links,
 LHDN "tax refund" pages, "guaranteed returns" investment groups, and Macau-scam calls
 pretending to be PDRM. These messages often get *forwarded by a grandparent who trusts
