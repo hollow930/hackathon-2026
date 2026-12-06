@@ -184,6 +184,7 @@
   }
 
   async function loadSample() {
+    errorEl.hidden = true;
     show(loadingView);
     try {
       const data = USE_MOCK ? await fetchMock() : await readJson(await fetch("/analyse/sample"));
@@ -319,12 +320,17 @@
     requestAnimationFrame(step);
   }
 
-  /** On desktop the timeline scrolls inside its card; bring the first flag into view if it's hidden. */
+  /** Bring the first flagged message into view if it's hidden (card scroll on desktop, page scroll on mobile). */
   function scrollToFirstFlagged() {
-    if (mobileQuery.matches) return;
-    const card = timeline.parentElement;
     const first = timeline.querySelector(".msg.flagged");
     if (!first) return;
+    if (mobileQuery.matches) {
+      const r = first.getBoundingClientRect();
+      if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 3, behavior: "smooth" });
+      return;
+    }
+    const card = timeline.parentElement;
     const cardRect = card.getBoundingClientRect();
     const r = first.getBoundingClientRect();
     if (r.top >= cardRect.top && r.bottom <= cardRect.bottom) return;

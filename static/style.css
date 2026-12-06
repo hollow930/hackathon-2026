@@ -198,6 +198,7 @@ button { font: inherit; }
   max-height: calc(100vh - 170px);
   min-height: 360px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scroll-behavior: smooth;
 }
 .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -307,6 +308,7 @@ button { font: inherit; }
   box-shadow: var(--shadow);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .detail-empty { padding: 48px 28px; text-align: center; color: var(--ink-soft); }
 .detail-empty-icon { font-size: 2rem; margin-bottom: 8px; }
@@ -436,7 +438,15 @@ button { font: inherit; }
   .sheet-backdrop.show { opacity: 1; pointer-events: auto; }
 
   .results-bar { flex-direction: column; align-items: flex-start; }
+  .results-actions { width: 100%; justify-content: space-between; gap: 10px; }
+  .results-actions .btn { padding: 7px 14px; font-size: .85rem; }
   .counter { font-size: 1.2rem; }
+
+  .upload-view { margin-top: 12px; }
+  .hero-sub { margin-bottom: 20px; }
+  .dropzone { padding: 20px 16px; }
+  .dz-icon { display: none; }
+  .or-divider { margin: 14px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
