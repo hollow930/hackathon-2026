@@ -12,6 +12,7 @@ LEVEL_WATCH = 30
 COLOR_RED = 80
 COLOR_ORANGE = 60
 COLOR_YELLOW = LEVEL_WATCH
+MAX_PROBABILITY = 99
 
 
 def level_for(score: int) -> str:
@@ -48,7 +49,8 @@ def analyse_message(message: dict) -> dict:
         "sender": message["sender"],
         "text": message["text"],
         "score": score,
-        "probability": score,          # % chance it's a scam, as shown to users
+        # % likely to be a scam, as shown to users. Rules are never 100% certain.
+        "probability": min(score, MAX_PROBABILITY),
         "color": color_for(score),
         "level": level,
         "reasons": reasons,

@@ -43,7 +43,7 @@ Response:
       "sender": str,
       "text": str,
       "score": 0-100,
-      "probability": 0-100,          (% chance it is a scam; same number as score)
+      "probability": 0-99,           (% likely to be a scam; the score, capped at 99)
       "color": "none" | "yellow" | "orange" | "red",
       "level": "safe" | "watch" | "danger",
       "reasons": [ { "type": str, "evidence": str, "explanation": str } ],

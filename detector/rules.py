@@ -59,7 +59,7 @@ def _compile_mixed(terms):
     return re.compile("|".join(parts), re.IGNORECASE)
 
 
-_AMOUNT = r"(?:RM|\$|USD)\s?\d[\d,.]*|\d[\d,.]*\s?(?:RM|ringgit|dollars?)"
+_AMOUNT = r"(?:RM|\$|USD)\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:RM|ringgit|dollars?)"
 
 # ---------------------------------------------------------------- word lists
 URGENCY_RE = _compile_mixed([

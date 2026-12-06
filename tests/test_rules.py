@@ -109,7 +109,7 @@ def test_analyse_chat_contract():
         assert set(m["extracted"]) == {"phones", "accounts", "links"}
         assert set(m["replies"]) == {"en", "ms", "zh"}
         assert 0 <= m["score"] <= 100
-        assert m["probability"] == m["score"]
+        assert m["probability"] == min(m["score"], 99)
         assert m["color"] in ("none", "yellow", "orange", "red")
     assert out["messages"][1]["level"] == "danger"
 
