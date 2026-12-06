@@ -70,11 +70,16 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 > number that already appeared in a scam. And it leaves people's scam warnings alone.
 > Flask, Python, plain rules: fast, free and explainable."
 
-*(Slide: **"Catches 86% of scams · false alarms on 11% of normal messages"**. PROVISIONAL:
-replace with the numbers from `python -m detector.evaluate sample_data/labelled_fresh.json`
-once Shahad runs it. The fresh set is 100 messages the team wrote without looking at the
-rules, so it's the honest number. Say: "We tested it on messages written without looking at
-our rules, in English, BM, Chinese and Manglish.")*
+*(Slide: **"Tested honestly: on 25 scams it had never seen, Bising caught 5 (20%), with
+false alarms on 2 of 25 normal messages (8%)."** Source: `python -m detector.evaluate
+sample_data/labelled_fresh.json`, the same numbers as the README. Update this slide if the
+numbers change when Aruba's 50 messages are added.)*
+
+> "We tested it honestly. A teammate wrote 25 scams without looking at our rules, and
+> Bising caught 5 of them. That's the real limit of rules: brand-new wording slips through.
+> So Bising is built as a second pair of eyes, not a guarantee. It explains every flag,
+> reads the whole conversation, and always points you to Semak Mule and NSRC 997. The
+> missed scams are now our to-do list: each one becomes a new rule in minutes."
 
 ## 5. Privacy (3:15 – 3:25)
 
@@ -128,13 +133,17 @@ private family chats. An optional AI layer for unseen scam wording is a next ste
 
 **2. What about false positives? Families talk about banks and Pos Laju all the time.**
 A single keyword never flags a message; scoring combines signals (e.g. Pos Laju + a
-`.top` link + "pay within 24 hours"). We test against `clean_chat.txt`, which mentions
-Pos Laju, Maybank and Bank Negara innocently, and it should come back with no danger flags.
+`.top` link + "pay within 24 hours"), and messages warning ABOUT scams are left alone.
+`clean_chat.txt`, which mentions Pos Laju, Maybank and Bank Negara innocently, comes back
+with zero flags. On fresh normal messages written without seeing the rules, 2 of 25 (8%)
+were wrongly flagged.
 
 **3. Scammers change wording. How does it keep up?**
-The core signals (APK files, lookalike/risky domains, requests for TAC/OTP/transfers,
-pretending to be authorities) are structural and change slowly. Rules live in one file,
-so new patterns from NSRC or PDRM alerts can be added in minutes.
+Honestly, that's our weak spot: on fresh scams written without seeing the rules, we caught
+only 5 of 25. The structural signals (APK files, lookalike domains, TAC/OTP requests, "new
+number then money") hold up; brand-new storylines slip through. Rules live in one file, so
+each missed scam or NSRC/PDRM alert becomes a rule in minutes, and an optional AI layer for
+unseen wording is the natural next step.
 
 **4. How do you handle privacy?**
 The upload is processed in memory and discarded: no disk, no database, no logs, no
