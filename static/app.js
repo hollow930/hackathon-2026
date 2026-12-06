@@ -3,7 +3,7 @@
   "use strict";
 
   // Flip to false once the Flask backend serves /analyse and /analyse/sample.
-  const USE_MOCK = true;
+  const USE_MOCK = false;
   const MOCK_URL = "/static/mock_response.json";
   const MAX_BYTES = 2 * 1024 * 1024; // matches backend limit
   const SEMAK_MULE_URL = "https://semakmule.rmp.gov.my";
