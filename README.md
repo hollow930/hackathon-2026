@@ -136,6 +136,14 @@ kept only as an alternative.
 - Rules are tuned for Malaysian scams in English, Bahasa Melayu and Chinese.
 - Upload limit is 2 MB per chat.
 
+## Team
+
+| Name | Role |
+|------|------|
+| **Shahad** | Backend: Flask app, chat parser, detection rules, tests |
+| **Aruba** | Frontend: upload page, noise-to-signal timeline, message detail panel |
+| **Hriday** | Sample data, reply templates, docs, deployment, pitch |
+
 ## Credits
 
 - **[Flask](https://flask.palletsprojects.com/)**: web framework (BSD-3-Clause)

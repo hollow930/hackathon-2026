@@ -20,8 +20,14 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 
 ## 2. Problem (0:30 – 1:00)
 
-> "In Malaysia, scams like this cost victims over a billion ringgit a year, and older
-> people are hit hardest. *(Check the latest PDRM / NSRC figure before presenting.)*
+> "In just the first eleven months of 2025, Malaysians lost **more than RM2.7 billion** to
+> online scams: over 67,000 police cases. The two biggest kinds are fake investments
+> and Macau-style calls pretending to be police or banks, exactly the messages that
+> end up in family groups. And only about 3 in 10 victims are estimated to report it at all.
+>
+> *(Sources: PDRM/CCID via Bernama, Dec 2025; BusinessToday, Dec 2025. A full-year 2025
+> figure of RM2.97 billion was reported in June 2026. Use it only after confirming it on
+> an official PDRM page.)*
 >
 > The scam message doesn't arrive alone. It arrives in a family group with 300 other
 > messages: good-morning flowers, nasi lemak photos, birthday wishes. The younger people
