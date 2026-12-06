@@ -215,13 +215,20 @@ CUSTOMS_RE = _compile_mixed([
 ])
 
 # Words people use when WARNING others about scams ("hati-hati, scam!").
+# A warning is ABOUT scams: it names the scam ...
+SCAM_TOPIC_RE = _compile_mixed([
+    r"scam(?:s|med|mers?)?", r"fraud\w*", r"phishing", r"penipuan", r"scammer", r"penipu", r"NSRC",
+    r"fake (?:message|link|website|news|call|calls|sms|account|page|number)",
+    r"诈骗", r"骗子", r"骗局",
+])
+# ... or tells people to be careful about something that looks suspicious.
 WARNING_RE = _compile_mixed([
-    r"scam(?:s|mers?)?", r"beware", r"be careful", r"careful", r"watch out", r"stay safe", r"stay alert",
+    r"beware", r"be careful", r"careful", r"watch out", r"stay safe", r"stay alert",
     r"(?:don'?t|do not|never) (?:click|tap|open|reply|share|give|transfer|pay|fall for|trust|believe|send)",
     r"fake (?:message|link|website|news|call|calls|sms|account|page)",
-    r"hati[- ]hati", r"berhati[- ]hati", r"awas", r"waspada", r"penipuan", r"tipu", r"scammer",
+    r"hati[- ]hati", r"berhati[- ]hati", r"awas", r"waspada", r"tipu",
     r"jangan (?:klik|tekan|buka|layan|balas|kongsi|bagi|beri|percaya|transfer|bayar|tertipu)",
-    r"小心", r"注意", r"诈骗", r"骗子", r"骗局", r"不要点击", r"别点", r"不要相信", r"提防",
+    r"小心", r"注意", r"不要点击", r"别点", r"不要相信", r"提防",
 ])
 # "Is this a scam?" means someone is ASKING, not warning.
 ASKING_RE = re.compile(
@@ -539,7 +546,7 @@ def score_message(message: dict) -> dict:
         score = max(score, APK_MIN_SCORE)
     score = min(score, 100)
 
-    warning = is_warning(raw, text, extracted, found, asks)
+    warning = is_warning(raw, text, extracted, found, asks, score)
     if warning:
         score = min(score, WARNING_MAX_SCORE)
 
@@ -555,7 +562,7 @@ def score_message(message: dict) -> dict:
     }
 
 
-def is_warning(raw: str, text: str, extracted: dict, found: dict, asks: list) -> bool:
+def is_warning(raw: str, text: str, extracted: dict, found: dict, asks: list, score: int = 0) -> bool:
     """True when the message warns people about a scam rather than being one.
 
     Not a warning if it still carries the scam itself: an .apk, a threat, a money
@@ -563,7 +570,10 @@ def is_warning(raw: str, text: str, extracted: dict, found: dict, asks: list) ->
     (a bare mention like "bit.ly links" is fine). "Is this a scam?" is a question,
     not a warning.
     """
-    if not WARNING_RE.search(text) or ASKING_RE.search(text):
+    # "be careful driving" is not a scam warning: it needs a scam word, or a caution
+    # word about something that looks suspicious
+    about_scam = SCAM_TOPIC_RE.search(text) or (WARNING_RE.search(text) and score > 0)
+    if not about_scam or ASKING_RE.search(text):
         return False
     if "apk" in found or "threat" in found or extracted["accounts"]:
         return False

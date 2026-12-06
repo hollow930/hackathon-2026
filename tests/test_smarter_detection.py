@@ -35,9 +35,13 @@ def test_scams_dressed_up_as_warnings_are_still_flagged(text):
     assert m["level"] != "safe", (text, m["score"])
 
 
-def test_everyday_careful_is_not_a_warning_flag_problem():
-    m = check("Careful driving, the road is wet")
-    assert m["level"] == "safe"
+@pytest.mark.parametrize("text", [
+    "Careful driving, the road is wet", "Aiyo Ben, be careful", "Ma don't tap it yet ok, I'll take a look",
+    "Great! Be careful", "Hati-hati drive balik, hujan lebat",
+])
+def test_everyday_careful_is_not_marked_as_a_scam_warning(text):
+    m = check(text)
+    assert m["level"] == "safe" and m["warning"] is False
 
 
 # ------------------------------------------------------------------ Malaysian scam types
@@ -138,9 +142,30 @@ def test_number_from_a_scam_is_flagged_where_it_appears_again():
     assert warning["warning"] is True and warning["level"] == "safe" and warning["linked"] == []
 
 
-def test_sample_chat_is_unchanged_by_linking():
+def test_sample_chat_shows_linked_scams_and_a_safe_warning():
     from pathlib import Path
     text = (Path(__file__).resolve().parent.parent / "sample_data" / "family_chat_android.txt").read_text(encoding="utf-8")
     out = analyse_chat(text)
-    assert out["flagged_count"] == 9
+    assert out["total_messages"] == 322
+    assert out["flagged_count"] == 12
     assert not any(m["warning"] for m in out["messages"] if m["level"] != "safe")
+    # the split "new number" + rent scam
+    claim, rent = by_text(out, "using my friend's phone"), by_text(out, "help pay my rent")
+    assert rent["color"] == "red" and rent["linked"] == [claim["index"]]
+    assert claim["level"] == "danger" and claim["linked"] == [rent["index"]]
+    # the reused investment-scam number
+    again, scam = by_text(out, "anyone tried"), by_text(out, "VIP Investment")
+    assert again["level"] != "safe" and again["linked"] == [scam["index"]]
+    # Anne's scam warning stays quiet
+    warning = by_text(out, "Hati-hati everyone")
+    assert warning["warning"] is True and warning["level"] == "safe"
+
+
+# ------------------------------------------------------------------ labelled test set
+def test_labelled_set_scores_do_not_get_worse():
+    """First measured run: 85.5% of scams caught, 12% false alarms. Don't slip below that."""
+    from detector.evaluate import evaluate, load_labelled
+    r = evaluate(load_labelled())
+    assert r["scams"] >= 70 and r["safe"] >= 70
+    assert r["catch_rate"] >= 85.0, r["mistakes"]
+    assert r["false_alarm_rate"] <= 12.0, r["mistakes"]
