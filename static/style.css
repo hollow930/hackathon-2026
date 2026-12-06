@@ -320,6 +320,36 @@ button { font: inherit; }
 .timeline.revealed .msg.flagged .bubble:hover { transform: scale(1.025); }
 .msg.flagged.active .bubble { outline: 3px solid var(--ink); outline-offset: 3px; }
 
+/* Linked scams and scam warnings */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
+  margin: 6px 0 0 6px; padding: 2px 9px; border-radius: 999px;
+  font-size: .76rem; font-weight: 700; line-height: 1.5;
+}
+.msg.safe .chip { margin-left: 0; }
+.link-chip { background: #ece9f8; color: #4b3a8f; box-shadow: inset 0 0 0 1.5px #b8aee6; }
+.warn-chip { background: var(--brand-tint); color: var(--brand-ink); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.msg.linked-active .bubble { outline: 2.5px dashed #6b5bc4; outline-offset: 3px; }
+
+.connected { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.linked-msg {
+  width: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 9px 12px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 2px dashed #b8aee6;
+  transition: background .15s, border-color .15s;
+}
+.linked-msg:hover { background: #f5f3fc; border-color: #6b5bc4; }
+.linked-msg .lm-head { font-size: .82rem; color: var(--ink-soft); }
+.linked-msg .lm-head strong { color: var(--ink); }
+.linked-msg .lm-text { font-size: .95rem; overflow-wrap: anywhere; }
+
+.single-note.warning-note { background: var(--brand-tint); }
+
 /* highlight evidence inside bubbles once revealed */
 .bubble mark { background: transparent; color: inherit; border-radius: 3px; transition: background .5s; transition-delay: calc(var(--d, 0ms) + 300ms); }
 .timeline.revealed .msg.flagged .bubble mark { background: rgba(var(--tone-rgb), .18); }

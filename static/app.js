@@ -22,6 +22,7 @@
     account_alert:  { label: "Fake account or delivery alert", icon: "🚨" },
     threat:         { label: "Threat or blackmail", icon: "⚠️" },
     link_unknown:   { label: "Link to unknown website", icon: "🔗" },
+    linked_messages: { label: "Part of a bigger scam", icon: "🧩" },
   };
   // Scam probability colours (match the backend: red >= 80, orange 60-79, yellow 30-59).
   const TONES = {
@@ -79,6 +80,21 @@
 
   let messages = [];
   let activeIndex = null;
+  let posByIndex = new Map(); // message "index" (from the API) -> position in `messages`
+
+  /** Positions of the messages linked to m that exist in the current results (never m itself). */
+  function linkedPositions(m) {
+    const self = messages.indexOf(m);
+    return [...new Set(m.linked)]
+      .map((idx) => posByIndex.get(idx))
+      .filter((p) => p !== undefined && p !== self);
+  }
+
+  /** First n characters (not UTF-16 units, so emoji aren't cut in half), with an ellipsis if longer. */
+  function preview(text, n) {
+    const chars = Array.from(String(text).replace(/\s+/g, " ").trim());
+    return chars.length > n ? chars.slice(0, n).join("").trimEnd() + "…" : chars.join("");
+  }
   const mobileQuery = window.matchMedia("(max-width: 860px)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -183,6 +199,8 @@
         },
         replies: { en: rep.en || "", ms: rep.ms || "", zh: rep.zh || "" },
         rescue: normaliseSteps(m.rescue_steps),
+        warning: m.warning === true, // warns people ABOUT a scam; always safe
+        linked: Array.isArray(m.linked) ? m.linked.filter((n) => Number.isInteger(n)) : [],
       };
     });
     const flagged = msgs.filter((m) => m.level !== "safe").length;
@@ -402,6 +420,7 @@
   function render(result, opts = {}) {
     const token = ++renderToken;
     messages = result.messages;
+    posByIndex = new Map(messages.map((m, i) => [m.index, i]));
     activeIndex = null;
     closeDetail();
     detailEmpty.hidden = false;
@@ -452,6 +471,8 @@
             </div>
             <p class="text">${flagged ? highlight(m.text, evidences) : escapeHtml(m.text)}</p>
             ${flagged ? `<span class="flag-label">${escapeHtml(label)}</span>` : ""}
+            ${linkedPositions(m).length ? `<span class="chip link-chip" title="Part of a bigger scam"><span aria-hidden="true">🧩</span><span class="sr-only">Part of a bigger scam</span></span>` : ""}
+            ${m.warning ? `<span class="chip warn-chip"><span aria-hidden="true">👍</span> Scam warning</span>` : ""}
           </div>
         </div>`;
       frag.appendChild(li);
@@ -465,8 +486,14 @@
     countTotal.textContent = "0";
     countFlagged.textContent = "0";
     countTotalLabel.textContent = result.total === 1 ? "message" : "messages";
-    // A pasted message that looks safe gets a reassuring (but careful) note.
+    // A pasted message that looks safe gets a reassuring (but careful) note,
+    // or a thank-you when it's a warning about a scam rather than a scam.
     singleNote.hidden = !(opts.fromPaste && result.flagged === 0 && messages.length > 0);
+    const isWarning = !!opts.fromPaste && messages.some((m) => m.warning);
+    singleNote.classList.toggle("warning-note", isWarning);
+    singleNote.textContent = isWarning
+      ? "This looks like a warning about a scam, not a scam. Thanks for looking out for the family! 👍"
+      : "✅ Looks fine, but if it asks for money or codes, check with the person by phone.";
     countFlaggedLabel.textContent = result.flagged === 1 ? "needs attention" : "need attention";
     countFlagged.closest(".counter").classList.toggle("all-clear", result.flagged === 0);
     if (result.flagged === 0) countFlaggedLabel.textContent = "need attention. Looks clean 🎉";
@@ -540,6 +567,14 @@
     const li = timeline.querySelector(`.msg[data-i="${i}"]`);
     if (li) li.classList.add("active");
 
+    // Dashed outline on the other messages in the same scam.
+    const linked = linkedPositions(m);
+    timeline.querySelectorAll(".msg.linked-active").forEach((el) => el.classList.remove("linked-active"));
+    linked.forEach((p) => {
+      const el = timeline.querySelector(`.msg[data-i="${p}"]`);
+      if (el) el.classList.add("linked-active");
+    });
+
     detail.classList.remove(...TONE_CLASSES);
     detail.classList.add(m.color);
 
@@ -578,6 +613,20 @@
             const info = reasonInfo(r.type);
             return `<li><span class="r-ico" aria-hidden="true">${info.icon}</span>
               <div><strong>${escapeHtml(info.label)}</strong><p>${escapeHtml(r.explanation || "")}</p></div></li>`;
+          }).join("")}
+        </ul>
+      </section>` : ""}
+
+      ${linked.length ? `
+      <section class="d-section">
+        <h3><span aria-hidden="true">🧩</span> Connected messages</h3>
+        <ul class="connected">
+          ${linked.map((p) => {
+            const o = messages[p];
+            return `<li><button class="linked-msg ${o.level === "safe" ? "" : o.color}" type="button" data-pos="${p}">
+              <span class="lm-head"><strong>${escapeHtml(o.sender)}</strong>${o.time ? ` · ${escapeHtml(o.time)}` : ""}</span>
+              <span class="lm-text">${escapeHtml(preview(o.text, 60))}</span>
+            </button></li>`;
           }).join("")}
         </ul>
       </section>` : ""}
@@ -666,7 +715,23 @@
     detail.classList.remove("open");
     backdrop.classList.remove("show");
     document.body.style.overflow = "";
-    timeline.querySelectorAll(".msg.active").forEach((el) => el.classList.remove("active"));
+    timeline.querySelectorAll(".msg.active, .msg.linked-active").forEach((el) => el.classList.remove("active", "linked-active"));
+  }
+
+  /** Bring a message into view in the timeline (the card scrolls on desktop, the page on mobile). */
+  function scrollToMessage(pos) {
+    const el = timeline.querySelector(`.msg[data-i="${pos}"]`);
+    if (!el) return;
+    if (mobileQuery.matches) {
+      const r = el.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 4, behavior: "smooth" });
+      return;
+    }
+    const card = timeline.parentElement;
+    const r = el.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    if (r.top >= c.top && r.bottom <= c.bottom) return;
+    card.scrollTo({ top: card.scrollTop + (r.top - c.top) - c.height / 3, behavior: "smooth" });
   }
 
   // ---------- "Spot the scam" quiz ----------
@@ -695,7 +760,12 @@
   /** All flagged (max 5) plus as many safe messages, shuffled, max 10. Built from the current results only. */
   function buildQuiz() {
     const scams = shuffle(messages.filter((m) => m.level !== "safe")).slice(0, QUIZ_MAX_SCAMS);
-    const safe = shuffle(messages.filter((m) => m.level === "safe" && isQuizzableSafe(m))).slice(0, scams.length);
+    // Scam warnings make the best "not a scam" questions, so they go first.
+    const safePool = messages.filter((m) => m.level === "safe" && isQuizzableSafe(m));
+    const safe = [
+      ...shuffle(safePool.filter((m) => m.warning)),
+      ...shuffle(safePool.filter((m) => !m.warning)),
+    ].slice(0, scams.length);
     quiz.items = shuffle([...scams, ...safe]).slice(0, QUIZ_MAX);
     quiz.i = 0;
     quiz.correct = 0;
@@ -753,7 +823,9 @@
       : `<span class="quiz-pill safe">${m.probability}% · Looks safe</span>`;
     const why = isScam
       ? escapeHtml((top && (top.explanation || reasonInfo(top.type).label)) || "This message has warning signs of a scam.")
-      : "This is everyday family chat.";
+      : m.warning
+        ? "This is a warning about a scam, not a scam. Messages like this help keep the family safe."
+        : "This is everyday family chat.";
     const last = quiz.i === quiz.items.length - 1;
 
     quizBody.querySelector("#quiz-result").innerHTML = `
@@ -869,6 +941,20 @@
       closeDetail();
       const li = timeline.querySelector(`.msg[data-i="${activeIndex}"] .bubble`);
       if (li) li.focus({ preventScroll: true });
+      return;
+    }
+
+    const linkedBtn = e.target.closest(".linked-msg");
+    if (linkedBtn) {
+      const pos = Number(linkedBtn.dataset.pos);
+      const target = messages[pos];
+      if (target && target.level !== "safe") {
+        openDetail(pos);
+        if (!mobileQuery.matches) scrollToMessage(pos); // on phones the sheet stays on top
+      } else {
+        closeDetail();
+        scrollToMessage(pos);
+      }
       return;
     }
 
