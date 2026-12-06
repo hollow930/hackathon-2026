@@ -17,18 +17,6 @@ MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
 
-PLACEHOLDER_HTML = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Bising</title></head>
-<body style="font-family:sans-serif;max-width:40rem;margin:3rem auto">
-<h1>Bising</h1>
-<p>Find the scam in the family group chat. (Frontend coming soon.)</p>
-<form action="/analyse" method="post" enctype="multipart/form-data">
-  <input type="file" name="chat" accept=".txt"> <button>Analyse</button>
-</form>
-<p><a href="/analyse/sample">Try the sample chat (JSON)</a></p>
-</body></html>"""
-
-
 def error(message: str, status: int):
     return jsonify({"error": message}), status
 
@@ -40,9 +28,7 @@ def decode_upload(raw: bytes) -> str:
 
 @app.get("/")
 def index():
-    if (BASE_DIR / "templates" / "index.html").exists():
-        return render_template("index.html")
-    return PLACEHOLDER_HTML
+    return render_template("index.html")
 
 
 @app.post("/analyse")
