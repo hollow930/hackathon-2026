@@ -17,6 +17,7 @@ def level_for(score: int) -> str:
 
 
 def analyse_message(message: dict) -> dict:
+    from .replies import build_replies
     from .rules import score_message
 
     result = score_message(message)
@@ -32,7 +33,7 @@ def analyse_message(message: dict) -> dict:
         "level": level,
         "reasons": reasons,
         "extracted": result["extracted"],
-        "replies": {"en": "", "ms": "", "zh": ""},
+        "replies": build_replies(reasons),
     }
 
 
