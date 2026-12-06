@@ -406,6 +406,11 @@ button { font: inherit; }
   min-height: 4em;
 }
 .reply-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.reply-actions { flex-wrap: wrap; }
+.speak-btn[aria-pressed="true"] { background: var(--brand-tint); }
+.speak-btn:disabled { opacity: .5; cursor: not-allowed; }
+.speak-note { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+.speak-note:empty { display: none; }
 .copied { color: var(--brand); font-weight: 600; font-size: .9rem; opacity: 0; transition: opacity .2s; }
 .copied.show { opacity: 1; }
 

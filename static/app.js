@@ -36,7 +36,13 @@
     { key: "ms", label: "BM" },
     { key: "zh", label: "中文" },
   ];
-  const SENDER_COLORS = ["#0f6e64", "#7a3fb0", "#1f5fbf", "#b0451f", "#2f7d1f", "#a1307a", "#6b5a12", "#0b6f93"];
+  // Read aloud: preferred speech tag and voice-language prefix per reply language.
+  const SPEECH = {
+    en: { tag: "en-GB", prefix: "en" },
+    ms: { tag: "ms-MY", prefix: "ms" },
+    zh: { tag: "zh-CN", prefix: "zh" },
+  };
+  const SENDER_COLORS =["#0f6e64", "#7a3fb0", "#1f5fbf", "#b0451f", "#2f7d1f", "#a1307a", "#6b5a12", "#0b6f93"];
 
   // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
@@ -182,6 +188,78 @@
     show(uploadView);
     errorEl.textContent = msg;
     errorEl.hidden = false;
+  }
+
+  // ---------- Read aloud (speechSynthesis) ----------
+  const speech = ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) ? window.speechSynthesis : null;
+  let currentUtterance = null;
+
+  /** Best voice for a reply language: exact tag first (en-GB, ms-MY, zh-CN), then any voice with the prefix. */
+  function voiceFor(key) {
+    if (!speech) return null;
+    const { tag, prefix } = SPEECH[key];
+    const voices = speech.getVoices().map((v) => ({ v, lang: String(v.lang || "").replace(/_/g, "-").toLowerCase() }));
+    const exact = voices.find((x) => x.lang === tag.toLowerCase());
+    if (exact) return exact.v;
+    const loose = voices.filter((x) => x.lang === prefix || x.lang.startsWith(prefix + "-"));
+    return (loose.find((x) => x.v.localService) || loose[0] || {}).v || null;
+  }
+
+  function stopSpeech() {
+    if (!speech) return;
+    currentUtterance = null;
+    if (speech.speaking || speech.pending) speech.cancel();
+    updateSpeakButton();
+  }
+
+  function speakReply() {
+    const box = detailBody.querySelector("#reply-box");
+    if (!speech || !box) return;
+    const key = box.dataset.lang;
+    const voice = voiceFor(key);
+    if (!voice || !box.textContent.trim()) return;
+    speech.cancel();
+    const u = new SpeechSynthesisUtterance(box.textContent);
+    u.voice = voice;
+    u.lang = voice.lang || SPEECH[key].tag;
+    u.rate = 0.9;
+    const done = () => {
+      if (currentUtterance !== u) return; // a newer utterance (or a stop) took over
+      currentUtterance = null;
+      updateSpeakButton();
+    };
+    u.onend = done;
+    u.onerror = done;
+    currentUtterance = u;
+    speech.speak(u);
+    updateSpeakButton();
+  }
+
+  /** Sync the Read aloud button with speech support, voice availability and playing state. */
+  function updateSpeakButton() {
+    const btn = detailBody.querySelector("#speak-btn");
+    const note = detailBody.querySelector("#speak-note");
+    const box = detailBody.querySelector("#reply-box");
+    if (!btn || !note) return;
+    if (!speech || !box) { btn.hidden = true; note.textContent = ""; return; }
+    const key = box.dataset.lang;
+    const playing = currentUtterance !== null;
+    const hasVoice = !!voiceFor(key);
+    btn.hidden = false;
+    btn.disabled = !hasVoice && !playing;
+    btn.setAttribute("aria-pressed", String(playing));
+    btn.innerHTML = playing
+      ? '<span aria-hidden="true">⏹</span> Stop'
+      : '<span aria-hidden="true">🔊</span> Read aloud';
+    const label = (LANGS.find((l) => l.key === key) || LANGS[0]).label;
+    note.textContent = hasVoice || playing ? "" : `No ${label} voice on this device`;
+  }
+
+  if (speech) {
+    // Voices load asynchronously in most browsers.
+    if (typeof speech.addEventListener === "function") speech.addEventListener("voiceschanged", updateSpeakButton);
+    else speech.onvoiceschanged = updateSpeakButton;
+    window.addEventListener("pagehide", stopSpeech);
   }
 
   async function copyText(text) {
@@ -386,6 +464,7 @@
   function openDetail(i) {
     const m = messages[i];
     if (!m || m.level === "safe") return;
+    stopSpeech();
     activeIndex = i;
 
     timeline.querySelectorAll(".msg.active").forEach((el) => el.classList.remove("active"));
@@ -464,8 +543,10 @@
         <p class="reply-box" id="reply-box" role="tabpanel"></p>
         <div class="reply-actions">
           <button class="btn btn-primary btn-small" id="copy-reply" type="button">Copy reply</button>
+          <button class="btn btn-outline btn-small speak-btn" id="speak-btn" type="button" aria-pressed="false" hidden><span aria-hidden="true">🔊</span> Read aloud</button>
           <span class="copied" id="copied" aria-live="polite">Copied!</span>
         </div>
+        <p class="speak-note" id="speak-note" aria-live="polite"></p>
       </section>` : ""}
 
       <div class="help-box">
@@ -506,9 +587,13 @@
     list.innerHTML = steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("");
     list.lang = m.rescue[key].length ? key : "en";
     list.hidden = steps.length === 0;
+
+    stopSpeech(); // changing language stops any reading in progress
+    updateSpeakButton();
   }
 
   function closeDetail() {
+    stopSpeech();
     detail.classList.remove("open");
     backdrop.classList.remove("show");
     document.body.style.overflow = "";
@@ -553,6 +638,12 @@
       closeDetail();
       const li = timeline.querySelector(`.msg[data-i="${activeIndex}"] .bubble`);
       if (li) li.focus({ preventScroll: true });
+      return;
+    }
+
+    if (e.target.closest("#speak-btn")) {
+      if (currentUtterance) stopSpeech();
+      else speakReply();
       return;
     }
 
