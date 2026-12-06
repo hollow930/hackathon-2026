@@ -68,7 +68,7 @@ URGENCY_RE = _compile_mixed([
     r"within 24 hours", r"within \d+ (?:hours|minutes)", r"last chance", r"final (?:notice|warning|reminder)",
     r"today only", r"expires? today", r"limited (?:slots?|seats?|time|offer|places?)", r"slots? (?:are )?limited",
     r"before it'?s too late", r"emergency", r"in (?:a bit of |big |serious )?trouble", r"(?:extreme|real|great) danger",
-    r"legal action", r"arrest warrant", r"don'?t tell anyone", r"keep (?:this|it) (?:a )?secret",
+    r"legal action", r"arrest warrant", r"(?:don'?t|do not) tell (?:anyone|anybody)", r"confidential (?:case|matter)", r"keep (?:this|it) (?:a )?secret",
     # Bahasa Melayu
     r"segera", r"sekarang juga", r"dengan segera", r"dalam masa 24 jam", r"tindakan undang-undang",
     r"waran tangkap", r"peluang terakhir", r"notis terakhir", r"kecemasan", r"dalam bahaya", r"tempat terhad",
