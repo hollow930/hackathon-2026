@@ -68,23 +68,27 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 > OTP. The signals add up to a probability, and each one comes with a human explanation.
 > Then it reads across messages: a 'new number' followed by a money request, or a phone
 > number that already appeared in a scam. And it leaves people's scam warnings alone.
-> Flask, Python, plain rules: fast, free and explainable."
+> On top of the rules, a small model that runs right on our server, in plain Python, learns
+> how scam messages *read*, so it notices new wording the rules weren't written for."
 
-*(Slide: **"Tested honestly: on 25 scams it had never seen, Bising caught 5 (20%), with
-false alarms on 2 of 25 normal messages (8%)."** Source: `python -m detector.evaluate
-sample_data/labelled_fresh.json`, the same numbers as the README. Update this slide if the
-numbers change when Aruba's 50 messages are added.)*
+*(Slide, two bars: **Rules alone: 5 of 25 new scams caught (20%) → Rules + local model:
+22 of 25 (88%)**, false alarms 4 of 25 normal messages (16%). Small print: "Provisional:
+final holdout test pending." Source: `python -m detector.evaluate sample_data/labelled_fresh.json`,
+model trained without those 50 messages; same numbers as the README. Replace with the
+holdout result once Shahad runs `labelled_holdout.json`.)*
 
-> "We tested it honestly. A teammate wrote 25 scams without looking at our rules, and
-> Bising caught 5 of them. That's the real limit of rules: brand-new wording slips through.
-> So Bising is built as a second pair of eyes, not a guarantee. It explains every flag,
-> reads the whole conversation, and always points you to Semak Mule and NSRC 997. The
-> missed scams are now our to-do list: each one becomes a new rule in minutes."
+> "We tested it honestly, on scams written separately from our rules. Rules alone caught
+> just 5 of 25: new wording slips through. So we added a small local model: no AI service,
+> nothing leaves the server. Together they caught 22 of 25. The trade-off is more false
+> alarms, 4 in 25 normal messages, so the model alone can only mark something yellow,
+> never red, and every reason you see still comes from the rules. These numbers are
+> provisional until our final holdout test."
 
 ## 5. Privacy (3:15 – 3:25)
 
 > "Family chats are private. Bising processes the file in memory and throws it away:
-> nothing saved, nothing logged, no AI service sees it. Our demo data is 100% synthetic."
+> nothing saved, nothing logged, no AI service sees it. Even our model runs locally in plain
+> Python and never learns from your chats. Our demo data is 100% synthetic."
 
 ## 6. Impact & next steps (3:25 – 4:00)
 
@@ -126,24 +130,31 @@ record VO separately and keep it under 2:50 so the end card has room.
 
 ## Likely judge questions
 
-**1. Why rules instead of AI/LLM?**
-Rules are free, instant, work offline and every flag comes with a clear reason a
-grandparent can understand. Nothing is sent to a third-party AI, which matters for
-private family chats. An optional AI layer for unseen scam wording is a next step.
+**1. Why rules and a small model instead of an AI/LLM service?**
+Rules are free, instant, and every flag comes with a clear reason a grandparent can
+understand. The small model (logistic regression on word pieces, plain Python) adds
+recall for new wording, 5 → 22 of 25 on fresh scams, without sending private family
+chats to any third party. It can only raise a message to yellow on its own; the
+explanations always come from the rules.
 
 **2. What about false positives? Families talk about banks and Pos Laju all the time.**
 A single keyword never flags a message; scoring combines signals (e.g. Pos Laju + a
 `.top` link + "pay within 24 hours"), and messages warning ABOUT scams are left alone.
 `clean_chat.txt`, which mentions Pos Laju, Maybank and Bank Negara innocently, comes back
-with zero flags. On fresh normal messages written without seeing the rules, 2 of 25 (8%)
-were wrongly flagged.
+with zero flags. Honestly, the model raised false alarms on fresh normal messages from
+2 of 25 (rules alone) to 4 of 25 (16%), mostly money or bill talk, so it's capped at
+yellow ("possible scam") unless the rules agree.
 
 **3. Scammers change wording. How does it keep up?**
-Honestly, that's our weak spot: on fresh scams written without seeing the rules, we caught
-only 5 of 25. The structural signals (APK files, lookalike domains, TAC/OTP requests, "new
-number then money") hold up; brand-new storylines slip through. Rules live in one file, so
-each missed scam or NSRC/PDRM alert becomes a rule in minutes, and an optional AI layer for
-unseen wording is the natural next step.
+That was our weak spot: rules alone caught only 5 of 25 fresh scams. The local model
+learns how scams read rather than exact phrases, which brought it to 22 of 25 (provisional
+until the holdout test). New examples, like each NSRC/PDRM alert, can be added to the
+training data or turned into a rule in minutes.
+
+**7. How do you know the 88% isn't just overfitting?**
+The model was trained without the 50 fresh test messages when we measured it. For the
+final number we keep a separate holdout set of 50 messages written by another teammate:
+any file with "holdout" in its name is never used for training, and we run it once.
 
 **4. How do you handle privacy?**
 The upload is processed in memory and discarded: no disk, no database, no logs, no
