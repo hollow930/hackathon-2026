@@ -43,6 +43,8 @@ Response:
       "sender": str,
       "text": str,
       "score": 0-100,
+      "probability": 0-99,           (% likely to be a scam; the score, capped at 99)
+      "color": "none" | "yellow" | "orange" | "red",
       "level": "safe" | "watch" | "danger",
       "reasons": [ { "type": str, "evidence": str, "explanation": str } ],
       "extracted": { "phones": [str], "accounts": [str], "links": [str] },
@@ -52,14 +54,23 @@ Response:
 }
 
 Levels: danger >= 60, watch 30–59, safe < 30.
-Reason types: link_lookalike, link_shortener, link_risky_tld, apk, urgency, impersonation, money_request.
+Colours: red >= 80 (very likely scam), orange 60–79 (likely), yellow 30–59 (possible), none < 30.
+Reason types: link_lookalike, link_shortener, link_risky_tld, link_unknown, apk, urgency, impersonation,
+money_request, investment, prize_offer, job_offer, account_alert, threat.
 
 ## Detection signals
 - Lookalike / shortened links, raw IP links, punycode (xn--), risky TLDs (.top .xyz .click .icu .shop .live)
 - .apk attachments or links (always danger)
 - Urgency words in EN / BM / 中文 (urgent, segera, akaun dibekukan, 紧急, 马上 …)
 - Impersonation: PDRM, polis, LHDN, Bank Negara, Pos Laju, Maybank, CIMB, mahkamah/court, Macau
-- Money / credential requests: transfer, TAC, OTP, PIN, password, deposit, "guaranteed returns"
+- Impersonation of family: "this is my new number", "my phone broke", "it's your daughter"
+- Money / credential requests: "send me RM…", "borrow RM…", processing/registration fees, TAC, OTP, PIN, password, banking details
+- Investment promises: guaranteed returns, risk-free, "up to 300%"
+- Prize / freebie bait: "you've been selected", "claim at…", free points, fully funded scholarship
+- Job scams: part-time job, "earn RM300 daily", no experience / no interview
+- Fake account or delivery alerts: security alert, unusual login, account suspended, payment failed, update your details
+- Threats / blackmail: "we know what you did", "or we will tell…"
+- Links on unknown sites, or with words like "verify" / "rewards" in the website name
 
 ## Response guidance shown to users
 - Check extracted phone numbers / bank accounts on Semak Mule: https://semakmule.rmp.gov.my

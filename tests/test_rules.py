@@ -102,12 +102,15 @@ def test_analyse_chat_contract():
     out = analyse_chat(chat)
     assert out["total_messages"] == 2
     assert out["flagged_count"] == 1
-    keys = {"index", "time", "sender", "text", "score", "level", "reasons", "extracted", "replies"}
+    keys = {"index", "time", "sender", "text", "score", "probability", "color", "level",
+            "reasons", "extracted", "replies"}
     for m in out["messages"]:
         assert set(m) == keys
         assert set(m["extracted"]) == {"phones", "accounts", "links"}
         assert set(m["replies"]) == {"en", "ms", "zh"}
         assert 0 <= m["score"] <= 100
+        assert m["probability"] == min(m["score"], 99)
+        assert m["color"] in ("none", "yellow", "orange", "red")
     assert out["messages"][1]["level"] == "danger"
 
 
