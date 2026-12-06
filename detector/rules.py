@@ -41,6 +41,7 @@ EXTRA_REPEAT = 10           # a reason type matched by two or more different phr
 CREDENTIAL_ASK = 15         # asks for OTP / TAC / PIN / passwords / banking details
 ALERT_WITH_LINK = 10        # "verify your account" + a link or phone number to do it at
 APK_MIN_SCORE = 80
+WARNING_MAX_SCORE = 20     # a message warning OTHERS about a scam stays "safe"
 
 LINK_TYPES = ("link_lookalike", "link_risky_tld", "link_shortener", "link_unknown")
 
@@ -59,6 +60,20 @@ def _compile_mixed(terms):
     return re.compile("|".join(parts), re.IGNORECASE)
 
 
+# ---------------------------------------------------------------- text clean-up
+# Scammers dodge keyword filters with "S E G E R A" or "d1bekukan". Phrase lists
+# are matched against a cleaned copy of the text; links and numbers use the original.
+_SPACED_RE = re.compile(r"(?<![\w.])(?:[A-Za-z][ .]){3,}[A-Za-z](?![\w])")
+_LEET_RE = re.compile(r"(?<=[A-Za-z])[01345@$](?=[A-Za-z])")
+_LEET = {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "@": "a", "$": "s"}
+
+
+def clean_text(text: str) -> str:
+    """Join letters spaced out to dodge filters and undo digit-for-letter swaps inside words."""
+    text = _SPACED_RE.sub(lambda m: re.sub(r"[ .]", "", m.group(0)), text)
+    return _LEET_RE.sub(lambda m: _LEET[m.group(0)], text)
+
+
 _AMOUNT = r"(?:RM|\$|USD)\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:RM|ringgit|dollars?)"
 
 # ---------------------------------------------------------------- word lists
@@ -68,7 +83,7 @@ URGENCY_RE = _compile_mixed([
     r"within 24 hours", r"within \d+ (?:hours|minutes)", r"last chance", r"final (?:notice|warning|reminder)",
     r"today only", r"expires? today", r"limited (?:slots?|seats?|time|offer|places?)", r"slots? (?:are )?limited",
     r"before it'?s too late", r"emergency", r"in (?:a bit of |big |serious )?trouble", r"(?:extreme|real|great) danger",
-    r"legal action", r"arrest warrant", r"(?:don'?t|do not) tell (?:anyone|anybody)", r"confidential (?:case|matter)", r"keep (?:this|it) (?:a )?secret",
+    r"legal action", r"arrest warrant", r"(?:don'?t|do not) (?:tell|share (?:this |it )?with) (?:anyone|anybody)", r"confidential (?:case|matter)", r"keep (?:this|it) (?:a )?secret",
     # Bahasa Melayu
     r"segera", r"sekarang juga", r"dengan segera", r"dalam masa 24 jam", r"tindakan undang-undang",
     r"waran tangkap", r"peluang terakhir", r"notis terakhir", r"kecemasan", r"dalam bahaya", r"tempat terhad",
@@ -81,7 +96,9 @@ OFFICIAL_RE = _compile_mixed([
     r"PDRM", r"polis", r"police", r"LHDN", r"Lembaga Hasil", r"Bank Negara", r"BNM",
     r"Pos ?Laju", r"J&T", r"DHL", r"Ninja ?Van", r"GDex", r"Maybank", r"CIMB",
     r"mahkamah", r"(?<!food )court", r"Macau", r"JPJ",
-    r"警察", r"法庭", r"国家银行", r"马来西亚国家银行", r"税务局",
+    r"Touch ?'?n ?Go", r"KWSP", r"EPF", r"PERKESO", r"SOCSO",
+    r"kerajaan", r"government", r"tax office", r"Jabatan Kebajikan",
+    r"政府", r"警察", r"法庭", r"国家银行", r"马来西亚国家银行", r"税务局",
 ])
 
 FAMILY_RE = _compile_mixed([
@@ -90,7 +107,9 @@ FAMILY_RE = _compile_mixed([
     r"my (?:old )?phone (?:broke|is broken|was broken|fell|got stolen|was stolen|is lost|spoil(?:ed|t)?)",
     r"(?:it'?s|this is|i'?m|i am) your (?:daughter|son|child|grandson|granddaughter|nephew|niece|mum|mom|mother|dad|father|grandchild)",
     r"(?:ini|saya) (?:anak|cucu) (?:mak|ayah|nenek|atuk|kamu|awak)", r"nombor baru saya", r"telefon (?:saya )?rosak",
-    r"我换号码了", r"我的新号码", r"新号码", r"我手机坏了",
+    r"using (?:my |a )?(?:friend'?s|someone'?s|colleague'?s|another) (?:phone|number)",
+    r"(?:guna|pinjam) (?:telefon|phone|nombor|handphone) kawan",
+    r"用朋友的手机", r"我换号码了", r"我的新号码", r"新号码", r"我手机坏了",
 ])
 
 MONEY_WORD_RE = _compile_mixed([
@@ -105,6 +124,11 @@ MONEY_ASK_RE = _compile_mixed([
     r"(?:processing|registration|admin(?:istration)?|activation|handling|release|clearance|delivery|unlock(?:ing)?) fees?",
     r"fees? (?:is |are )?(?:required|apply|applies|needed)", r"to unlock",
     r"yuran (?:pemprosesan|pendaftaran|pengendalian)", r"手续费", r"押金",
+    r"(?:can|could|pls|please|tolong)\s+(?:you\s+)?help\s+(?:me\s+)?(?:to\s+)?(?:pay|transfer|bank[- ]?in|settle|cover)\s+(?:for\s+)?(?:my|the|our)\s+(?:rent|bills?|fees?|loan|debt|hospital|deposit|fine|car|room|tuition)",
+    rf"(?:can|could|pls|please|tolong)\s+(?:you\s+)?help\s+(?:me\s+)?(?:to\s+)?(?:pay|transfer|bank[- ]?in)\s+(?:{_AMOUNT})",
+    r"tolong (?:bayar|transfer|pindah|bank[- ]?in)\w*",
+    r"clearance (?:cost|charges?)", r"customs (?:fees?|charges?|duty|tax(?:es)?)", r"cukai kastam",
+    r"海关.{0,4}(?:费|税)",
 ])
 
 # "Send RM50 to unlock ..." at the start of a sentence (an order, not "I'll pay RM50").
@@ -117,6 +141,8 @@ CREDENTIAL_RE = _compile_mixed([
     r"TAC", r"OTP", r"(?-i:PIN)", r"PIN (?:number|code)", r"nombor PIN", r"password", r"kata laluan",
     r"(?:personal )?bank(?:ing)? (?:information|details|login|account details)", r"card (?:number|details)", r"CVV",
     r"maklumat (?:bank|perbankan)", r"验证码", r"密码", r"银行资料",
+    r"(?:send|give|upload|share|submit|hantar|bagi|berikan|whatsapp)\b[^.!?\n]{0,30}?\b(?:IC|MyKad|identity card|kad pengenalan)",
+    r"(?:IC|MyKad) (?:photo|picture|front and back|depan (?:dan )?belakang)", r"身份证.{0,6}(?:照片|正反面)",
 ])
 
 INVESTMENT_RE = _compile_mixed([
@@ -125,6 +151,14 @@ INVESTMENT_RE = _compile_mixed([
     r"invest(?:ment)? (?:of )?(?:RM|\$)\s?\d[\d,]*", r"minimum investment", r"investment group", r"trading team",
     r"pulangan (?:dijamin|terjamin)", r"untung (?:\d+%|besar|lumayan)", r"tanpa risiko",
     r"保证回报", r"稳赚", r"零风险", r"高回报",
+    # crypto groups
+    r"(?:USDT|crypto\w*|bitcoin|BTC|forex|kripto)\b[^.!?\n]{0,40}?\b(?:group|profits?|untung|returns?|signals?|mentor|trading|earn\w*)",
+    r"profit daily", r"daily profits?", r"untung (?:setiap hari|harian)", r"admin (?:will )?teach",
+    r"虚拟币", r"加密货币", r"每天(?:赚|收益)",
+    # Manglish / BM: "confirm can make money one", "put 5k get back 15k"
+    r"confirm (?:can )?(?:make|earn|dapat|got|get)\s+(?:money|duit|untung|profit)", r"confirm (?:untung|profit|win)",
+    r"sure (?:win|profit|untung)", r"(?:put|invest|masuk|letak|top ?up)\s+(?:RM)?\s?\d+k?\s+(?:get|dapat|jadi|become)\s+(?:back\s+)?(?:RM)?\s?\d+k?",
+    r"\d+k\s+(?:jadi|become)\s+\d+k",
 ])
 
 PRIZE_RE = _compile_mixed([
@@ -136,6 +170,13 @@ PRIZE_RE = _compile_mixed([
     r"(?:\$|RM)\s?\d+ million",
     r"bantuan kewangan", r"anda (?:telah )?terpilih", r"tahniah\b[^.!?\n]{0,40}?\b(?:menang|terpilih|hadiah)",
     r"中奖", r"恭喜.{0,10}(?:获得|中奖|获选)", r"免费领取",
+    # fake government aid and refunds
+    r"Sumbangan Tunai(?: Rahmah)?", r"(?-i:STR) (?:RM|fasa|phase|20\d\d|bayaran)",
+    r"Bantuan (?:Tunai|Rakyat|Kerajaan|Khas|Prihatin|Keluarga)", r"(?:government|cash) (?:aid|assistance|subsidy|handout)",
+    r"mohon (?:sekarang|segera|di)", r"claim (?:your )?(?:aid|subsidy|bantuan)",
+    r"(?:refund|rebate|cashback) (?:of )?(?:RM|\$)\s?\d",
+    r"(?:Touch ?'?n ?Go|TNG|Shopee|Lazada|e-?wallet)\b[^.!?\n]{0,30}?\b(?:refund|rebate|reward|cashback|bonus)",
+    r"政府援助", r"补助金",
 ])
 
 JOB_RE = _compile_mixed([
@@ -167,10 +208,32 @@ THREAT_RE = _compile_mixed([
     r"kalau tak\b[^.!?\n]{0,25}?\b(?:sebarkan|dedahkan)", r"否则.{0,10}(?:曝光|公开)",
 ])
 
+# A parcel "held at customs" is everyday news, unless someone wants a fee for it.
+CUSTOMS_RE = _compile_mixed([
+    r"(?:stuck|held|detained|on hold|seized) (?:at|by|in) (?:the )?customs", r"ditahan (?:oleh |di )?kastam",
+    r"被海关扣",
+])
+
+# Words people use when WARNING others about scams ("hati-hati, scam!").
+WARNING_RE = _compile_mixed([
+    r"scam(?:s|mers?)?", r"beware", r"be careful", r"careful", r"watch out", r"stay safe", r"stay alert",
+    r"(?:don'?t|do not|never) (?:click|tap|open|reply|share|give|transfer|pay|fall for|trust|believe|send)",
+    r"fake (?:message|link|website|news|call|calls|sms|account|page)",
+    r"hati[- ]hati", r"berhati[- ]hati", r"awas", r"waspada", r"penipuan", r"tipu", r"scammer",
+    r"jangan (?:klik|tekan|buka|layan|balas|kongsi|bagi|beri|percaya|transfer|bayar|tertipu)",
+    r"小心", r"注意", r"诈骗", r"骗子", r"骗局", r"不要点击", r"别点", r"不要相信", r"提防",
+])
+# "Is this a scam?" means someone is ASKING, not warning.
+ASKING_RE = re.compile(
+    r"(?:scam|tipu|real|genuine|legit|betul|benar)\s*(?:or not|ke|kah|tak|tidak)?\s*\?|betul ke|is (?:this|it) (?:real|true|legit)"
+    r"|真的吗|是不是骗",
+    re.IGNORECASE,
+)
+
 # ---------------------------------------------------------------- links
 OFFICIAL_DOMAINS = [
     "pos.com.my", "hasil.gov.my", "rmp.gov.my", "bnm.gov.my", "maybank2u.com.my",
-    "cimbclicks.com.my", "jpj.gov.my", "shopee.com.my", "lazada.com.my",
+    "cimbclicks.com.my", "jpj.gov.my", "shopee.com.my", "lazada.com.my", "touchngo.com.my",
 ]
 # Other genuine domains of the same organisations, so they aren't called fakes.
 ALSO_GENUINE = [
@@ -181,16 +244,20 @@ COMMON_SITES = [
     "google.com", "goo.gl", "youtube.com", "youtu.be", "facebook.com", "fb.com", "instagram.com",
     "tiktok.com", "wa.me", "whatsapp.com", "twitter.com", "x.com", "wikipedia.org",
     "thestar.com.my", "bernama.com", "nst.com.my", "malaysiakini.com", "gov.my", "edu.my",
+    "grab.com", "foodpanda.my", "shopee.com", "lazada.com", "zalora.com.my", "mudah.my",
+    "carousell.com.my", "astro.com.my", "spotify.com", "netflix.com", "apple.com", "microsoft.com",
+    "linkedin.com", "reddit.com", "zoom.us", "canva.com", "drive.google.com", "docs.google.com",
 ]
 
 # Brand words that, inside some other domain, suggest a fake.
 # Short words must be a whole part of the domain (pos-my.top); long ones may appear anywhere.
-BRANDS_WHOLE = ["pos", "rmp", "bnm", "jpj", "cimb", "lhdn", "pdrm"]
+BRANDS_WHOLE = ["pos", "rmp", "bnm", "jpj", "cimb", "lhdn", "pdrm", "tng"]
 BRANDS_ANYWHERE = ["poslaju", "maybank", "maybank2u", "cimbclicks", "hasil", "shopee",
-                   "lazada", "banknegara", "pdrm", "lhdn"]
+                   "lazada", "banknegara", "pdrm", "lhdn", "touchngo"]
 # Words scammers put in website names to look official or tempting.
 BAIT_WORDS = ["bank", "verify", "verification", "secure", "login", "signin", "update", "account",
-              "reward", "rewards", "claim", "bonus", "prize", "gift", "refund", "wallet", "support"]
+              "reward", "rewards", "claim", "bonus", "prize", "gift", "refund", "wallet", "support",
+              "bantuan", "sumbangan", "tunai", "subsidi", "aid", "rebate", "cashback", "kastam", "customs"]
 
 SHORTENERS = {
     "bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly", "rb.gy", "s.id",
@@ -319,6 +386,7 @@ BRAND_NAMES = {
     "bnm": "Bank Negara", "banknegara": "Bank Negara", "jpj": "JPJ", "hasil": "LHDN (tax office)",
     "lhdn": "LHDN (tax office)", "maybank": "Maybank", "maybank2u": "Maybank", "cimb": "CIMB",
     "cimbclicks": "CIMB", "shopee": "Shopee", "lazada": "Lazada",
+    "tng": "Touch 'n Go", "touchngo": "Touch 'n Go",
 }
 
 
@@ -373,8 +441,9 @@ def _all(regex, text):
 
 def score_message(message: dict) -> dict:
     """Score one parsed message. Returns {score, reasons, extracted}."""
-    text = message.get("text", "")
-    extracted = extract(text)
+    raw = message.get("text", "")
+    extracted = extract(raw)
+    text = clean_text(raw)  # phrase matching only
     found: dict[str, dict] = {}     # type -> reason
     weight: dict[str, int] = {}     # type -> strongest weight
     repeats: set[str] = set()       # types matched by 2+ different phrases
@@ -397,7 +466,7 @@ def score_message(message: dict) -> dict:
     attachment = message.get("attachment")
     apk = attachment if attachment and attachment.lower().endswith(".apk") else None
     if not apk:
-        m = APK_RE.search(text)
+        m = APK_RE.search(raw)
         apk = m.group(0) if m else None
     if apk:
         add("apk", apk, EXPLANATIONS["apk"])
@@ -444,6 +513,8 @@ def score_message(message: dict) -> dict:
         add("money_request", asks[0], EXPLANATIONS["money_ask"])
     elif creds:
         add("money_request", creds[0], EXPLANATIONS["money_word"])
+    elif words and extracted["accounts"]:
+        add("money_request", words[0], EXPLANATIONS["money_ask"])  # "transfer ... to 5123 4567 8901"
     elif words:
         add("money_request", words[0], EXPLANATIONS["money_word"], MONEY_WORD_WEIGHT)
     if len({w.lower() for w in asks + creds + words}) >= 2:
@@ -453,6 +524,9 @@ def score_message(message: dict) -> dict:
     add_all("prize_offer", PRIZE_RE, EXPLANATIONS["prize_offer"])
     add_all("job_offer", JOB_RE, EXPLANATIONS["job_offer"])
     add_all("account_alert", ACCOUNT_ALERT_RE, EXPLANATIONS["account_alert"])
+    customs = _all(CUSTOMS_RE, text)
+    if customs and asks:
+        add("account_alert", customs[0], EXPLANATIONS["account_alert"])
     add_all("threat", THREAT_RE, EXPLANATIONS["threat"])
 
     score = sum(weight.values())
@@ -465,5 +539,39 @@ def score_message(message: dict) -> dict:
         score = max(score, APK_MIN_SCORE)
     score = min(score, 100)
 
+    warning = is_warning(raw, text, extracted, found, asks)
+    if warning:
+        score = min(score, WARNING_MAX_SCORE)
+
     reasons = sorted(found.values(), key=lambda r: -weight[r["type"]])
-    return {"score": score, "reasons": reasons, "extracted": extracted}
+    return {
+        "score": score,
+        "reasons": reasons,
+        "extracted": extracted,
+        "warning": warning,
+        # used by detector.conversation to link messages; not part of the API
+        "family_claim": bool(family),
+        "money_ask": bool(asks or creds),
+    }
+
+
+def is_warning(raw: str, text: str, extracted: dict, found: dict, asks: list) -> bool:
+    """True when the message warns people about a scam rather than being one.
+
+    Not a warning if it still carries the scam itself: an .apk, a threat, a money
+    request, a bank account, or a real clickable link to an unknown site
+    (a bare mention like "bit.ly links" is fine). "Is this a scam?" is a question,
+    not a warning.
+    """
+    if not WARNING_RE.search(text) or ASKING_RE.search(text):
+        return False
+    if "apk" in found or "threat" in found or extracted["accounts"]:
+        return False
+    # "scammers ask for RM1.50 delivery fees" describes a scam; a real ask says where to pay
+    if asks and (extracted["phones"] or extracted["links"]):
+        return False
+    for link in extracted["links"]:
+        clickable = re.match(r"^(?:https?://|www\.)", link, re.I) or "/" in link
+        if clickable and not is_common(host_of(link)):
+            return False
+    return True

@@ -103,7 +103,7 @@ def test_analyse_chat_contract():
     assert out["total_messages"] == 2
     assert out["flagged_count"] == 1
     keys = {"index", "time", "sender", "text", "score", "probability", "color", "level",
-            "reasons", "extracted", "replies", "rescue_steps"}
+            "reasons", "extracted", "replies", "rescue_steps", "warning", "linked"}
     for m in out["messages"]:
         assert set(m) == keys
         assert set(m["extracted"]) == {"phones", "accounts", "links"}

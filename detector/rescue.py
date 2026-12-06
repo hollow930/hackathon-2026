@@ -155,7 +155,9 @@ def build_rescue_steps(reasons: list[dict]) -> dict:
     if not reasons:
         return {lang: [] for lang in LANGS}
     steps = load_steps()
-    for reason in reasons:  # strongest first
+    # A "linked_messages" reason says how messages connect; the scam's own type picks the steps.
+    own = [r for r in reasons if r["type"] != "linked_messages"] or reasons
+    for reason in own:  # strongest first
         if reason["type"] in steps:
             chosen = steps[reason["type"]]
             break
