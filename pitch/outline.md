@@ -2,6 +2,10 @@
 
 Theme: **Signal in the noise** · Total: **4:00**
 
+**Slides:** the Bising pitch deck (web slides, link in the team chat; 15 slides, speaker notes on
+each). Slides 6–10 repeat the demo with screenshots: skip them when the live demo works, use them if
+it doesn't.
+
 Setup before going on stage: app open on the live URL (fallback: `flask --app app run`
 on a laptop), `sample_data/family_chat_android.txt` ready to upload, browser zoom 125%,
 phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
@@ -10,13 +14,15 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 
 ## 1. Hook (0:00 – 0:30)
 
-*(Slide: a phone screen with a WhatsApp bubble from "Grandma": `Wedding_Invitation.apk`)*
+*(Slide 2: a WhatsApp bubble from "Grandma": `Wedding_Invitation.apk`)*
 
-> "This is my grandma. Last month she forwarded this to our family group: a wedding
-> invitation. She thought it was my cousin's. It isn't a card. It's an app that, once
-> installed, can read her bank SMS codes and empty her account.
+> "Imagine your grandma forwards this to the family group: a wedding invitation. She
+> thinks it's from a cousin. It isn't a card. It's an app that, once installed, can read
+> her bank SMS codes and empty her account.
 >
 > She didn't do anything wrong. She did what grandparents do: she shared it with family."
+
+*(Only tell it as "my grandma" if it really happened to one of us.)*
 
 ## 2. Problem (0:30 – 1:00)
 
@@ -41,11 +47,12 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 | Time | Do | Say |
 |------|----|-----|
 | 1:00 | Show the home page, click **Try a sample family chat** | "Export the family chat from WhatsApp, *without media*, and drop it in. Here's one: a month of a real-looking family group, 300+ messages of good-mornings, food photos and birthday plans." |
-| 1:10 | Results load: noise fades. Point at the **colour key** under the counter | "Watch the noise fade. What's left is the signal, and each one gets a scam probability: yellow means be careful, orange is likely a scam, red is almost certain." |
-| 1:25 | Click the red `Wedding_Invitation.apk` message | "Here's Grandma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
+| 1:10 | Results load: noise fades. Point at the **colour key**, then the summary panel on the right ("10 possible scams in 322 messages") | "Watch the noise fade. What's left is the signal: 10 possible scams in 322 messages, each with a scam probability. Yellow means be careful, orange is likely a scam, red is almost certain." |
+| 1:25 | Click Grandma's `Wedding_Invitation.apk` in the summary list | "Here's Grandma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
 | 1:40 | Reply opens in **EN**; switch to **BM**, click **🔊 Read aloud** (let it play ~5 s), then **Copy** | "Now the hard part: telling Grandma without making her feel bad. Bising writes a gentle reply in English, Malay or Chinese, whichever she reads best, and can read it aloud for relatives who struggle with small text." |
-| 1:55 | Scroll to **Already clicked or paid?** | "And if she already tapped it? Step-by-step rescue: airplane mode, don't open banking apps, call the bank on the number on the back of your card, then NSRC 997." |
-| 2:05 | Click the red **"Grandma can help pay my rent first? RM800…"** message (15/11, from +60 11-0000 1234). Point at the reason that links it to the earlier **"it's me Ben, using my friend's phone"** message | "On its own, 'can you help pay my rent' could be anyone. But Bising reads the whole conversation, not one message at a time: an hour earlier this *new* number claimed to be Ben. 'New number', then money: that's the scam. And the real Ben replies right after: it wasn't him." |
+| 1:50 | Scroll to **🖼️ Warn the group** → **Make a warning picture** (in BM, since that tab is open) | "Or warn everyone at once: one tap makes a picture, 'Ini scam', with the reasons and what to do, ready to post in the group. The link is taken out so nobody types it in." |
+| 1:58 | Scroll to **Already clicked or paid?** | "And if she already tapped it? Step-by-step rescue: airplane mode, don't open banking apps, call the bank on the number on the back of your card, then NSRC 997." |
+| 2:05 | Click **← All scams found**, then the **"Grandma can help pay my rent first? RM800…"** entry (15/11, from +60 11-0000 1234). Point at the reason that links it to the earlier **"it's me Ben, using my friend's phone"** message | "On its own, 'can you help pay my rent' could be anyone. But Bising reads the whole conversation, not one message at a time: an hour earlier this *new* number claimed to be Ben. 'New number', then money: that's the scam. And the real Ben replies right after: it wasn't him." |
 | 2:20 | Click the red PDRM message → **Semak Mule** | "This one pretends to be PDRM and gives a 'safe account'. One click checks the account on PDRM's Semak Mule." |
 | 2:30 | Click **🎯 Test yourself: spot the scam**, answer 2 of the 10 questions (~15 s) | "And to teach the family, a quick quiz: scam or safe? Each answer explains the warning sign." |
 | 2:45 | **Check another chat** → in **Or paste one suspicious message**, paste *"Hi Ma, this is Ben new number. My old phone broke already. Save this number ya"* → **Check message** | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
