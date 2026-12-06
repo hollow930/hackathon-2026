@@ -43,11 +43,11 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 | 1:00 | Show the home page, click **Try a sample family chat** | "Export the family chat from WhatsApp, *without media*, and drop it in. Here's one: a month of a real-looking family group, 300+ messages in English, BM, Manglish and Chinese." |
 | 1:10 | Results load: noise fades. Point at the **colour key** under the counter | "Watch the noise fade. What's left is the signal, and each one gets a scam probability: yellow means be careful, orange is likely a scam, red is almost certain." |
 | 1:25 | Click the red `Jemputan_Kahwin.apk` message | "Here's Ah Ma's wedding card. Bising explains in plain words: *this is an .apk file; it can install a hidden app that steals bank details.*" |
-| 1:40 | Switch reply to **BM**, click **read aloud** (let it play ~5 s), then **Copy** | "Now the hard part: telling Ah Ma without making her feel bad. Bising writes a gentle reply in her language, and can read it aloud for relatives who struggle with small text." |
+| 1:40 | Switch reply to **BM**, click **🔊 Read aloud** (let it play ~5 s), then **Copy** | "Now the hard part: telling Ah Ma without making her feel bad. Bising writes a gentle reply in her language, and can read it aloud for relatives who struggle with small text." |
 | 1:55 | Scroll to **Already clicked or paid?** | "And if she already tapped it? Step-by-step rescue: airplane mode, don't open banking apps, call the bank on the number on the back of your card, then NSRC 997." |
 | 2:10 | Click the red PDRM message → **Semak Mule** | "This one pretends to be PDRM and gives a 'safe account'. Bising pulls out the account number and one click checks it on PDRM's Semak Mule." |
-| 2:25 | **Check another chat** → paste one message: *"Hi Ma, this is Ben new number. My old phone spoil already. Save this number ya"* | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
-| 2:40 | Open **Spot the scam**, answer 2 questions (~20 s) | "And to teach the family, a quick quiz: scam or safe? Each answer explains the warning sign." |
+| 2:25 | Still on the sample results, click **🎯 Test yourself: spot the scam**, answer 2 of the 10 questions (~20 s) | "And to teach the family, a quick quiz: scam or safe? Each answer explains the warning sign." |
+| 2:40 | **Check another chat** → in **Or paste one suspicious message**, paste *"Hi Ma, this is Ben new number. My old phone spoil already. Save this number ya"* → **Check message** | "No export needed for a single message: just paste it. Yellow: the classic 'new number' opener, before they ask for money." |
 
 > Demo tip: if the read-aloud voice is slow to start, skip it and say the line. Have the
 > paste message ready in your clipboard before you go on stage.
@@ -92,8 +92,8 @@ phone on silent. Have a backup screen recording of the demo in case Wi-Fi fails.
 | 8 | 1:35–1:50 | Toggle EN → BM → 中文 reply, play **read aloud**, click Copy | VO: "A kind reply, in her language, even read aloud." |
 | 9 | 1:50–2:02 | Scroll to **Already clicked or paid?** rescue steps | Caption: "Already tapped it? Here's what to do" |
 | 10 | 2:02–2:14 | Click PDRM message → extracted account → Semak Mule opens | Caption: "Check numbers on Semak Mule" |
-| 11 | 2:14–2:26 | Paste the "Hi Ma, this is Ben new number" message → yellow | VO: "One suspicious message? Just paste it." |
-| 12 | 2:26–2:40 | **Spot the scam** quiz: answer 2 questions | VO: "Teach the whole family the warning signs." |
+| 11 | 2:14–2:26 | **🎯 Test yourself: spot the scam** quiz: answer 2 of the 10 questions | VO: "Teach the whole family the warning signs." |
+| 12 | 2:26–2:40 | **Check another chat** → paste the "Hi Ma, this is Ben new number" message → **Check message** → yellow | VO: "One suspicious message? Just paste it." |
 | 13 | 2:40–2:48 | Upload `clean_chat.txt` → zero flags | VO: "Normal chats stay quiet: no false alarms." |
 | 14 | 2:48–2:55 | Privacy card: "Processed in memory. Never saved." | VO line on privacy |
 | 15 | 2:55–3:00 | End card: live URL, GitHub, team names | "Bising finds the signal." |

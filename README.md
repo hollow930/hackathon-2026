@@ -24,8 +24,8 @@ Younger relatives want to help, but:
 
 ## What Bising does
 
-1. **Upload** a WhatsApp chat export (`.txt`, Android or iOS format), or **paste one
-   message** you're unsure about.
+1. **Upload** a WhatsApp chat export (`.txt`, Android or iOS format), or use
+   **Or paste one suspicious message** → **Check message** for a single message you're unsure about.
 2. **The noise fades.** Harmless messages go grey, and each risky one gets a
    **scam probability** with a colour key:
    - 🟡 **Yellow:** be careful, something looks off
@@ -35,15 +35,15 @@ Younger relatives want to help, but:
    .apk and can install a hidden app."
 4. **Copy a polite reply** in English, Bahasa Melayu or 中文, written the way a
    grandchild would gently warn an elder without embarrassing anyone. Tap
-   **read aloud** to hear it, for relatives who find small text hard to read.
+   **🔊 Read aloud** to hear it, for relatives who find small text hard to read.
 5. **Check numbers.** Extracted phone numbers and bank accounts link straight to
    [Semak Mule](https://semakmule.rmp.gov.my) (PDRM's mule-account checker).
 6. **Already clicked or paid?** Each scam type has its own **rescue steps** in all
    three languages. For example, for an `.apk`: turn on airplane mode, don't open
    banking apps, call the bank on the number on the back of your card, then
    **NSRC 997** (24 hours).
-7. **"Spot the scam" quiz.** A short practice round: real-looking messages, you guess
-   *scam* or *safe*, and Bising explains each answer. It's a gentle way to teach the
+7. **🎯 Test yourself: spot the scam.** A 10-question practice round: real-looking
+   messages, you guess *scam* or *safe*, and Bising explains each answer. It's a gentle way to teach the
    whole family the warning signs.
 
 ### What it looks for
